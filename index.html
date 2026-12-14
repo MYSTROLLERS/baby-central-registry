@@ -77,6 +77,9 @@ button{cursor:pointer}
 .incoming .quick-row{display:flex;gap:10px;flex-wrap:wrap}
 .incoming .quick-row input{flex:1 1 220px}
 .incoming .quick-row .btn{flex:1 1 240px}
+.incoming-photo{float:left;width:128px;height:128px;object-fit:cover;border-radius:18px;margin:2px 18px 12px 0;background:#fff;border:2px solid var(--line)}
+.incoming:after{content:"";display:block;clear:both}
+@media(max-width:560px){.incoming-photo{width:92px;height:92px;margin-right:13px}}
 
 /* Paste-a-product-link box — the always-works way to add an item,
    right under the hero where someone landing from a product page sees it */
@@ -155,6 +158,8 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(169,214,211,.65);
 .item-top{display:flex;gap:12px;align-items:flex-start}
 .item-emoji{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--teal-soft)}
 .item.purchased .item-emoji{background:var(--pink-soft)}
+.item-photo{width:76px;height:76px;flex:0 0 76px;border-radius:14px;object-fit:cover;background:#fff;border:2px solid var(--line)}
+@media(max-width:560px){.item-photo{width:64px;height:64px;flex-basis:64px}}
 .item-main{flex:1;min-width:0}
 .item-name{font-weight:900;font-size:16.5px;line-height:1.3;word-break:break-word}
 .item.purchased .item-name{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
@@ -248,6 +253,7 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
   <!-- Filled when arriving from a mystrollers.com product page.
        Sits above everything so the add / confirmation is unmissable. -->
   <section class="incoming" id="incoming" role="status" aria-live="polite">
+    <img class="incoming-photo" id="incomingImage" alt="" style="display:none">
     <h2 id="incomingTitle">🎁 Add this to your registry?</h2>
     <div class="prod" id="incomingName"></div>
     <p id="incomingMsg"></p>
@@ -622,7 +628,7 @@ function encodeRegistry(r){
     p:r.parents, d:r.due||"", b:r.baby||"", demo:r.demo?1:0,
     i:r.items.map(function(it){
       return [it.name, Number(it.price)||0, Number(it.qty)||1, it.link||"",
-              (it.must?1:0)+(it.group?2:0), it.purchased?1:0, it.by||""];
+              (it.must?1:0)+(it.group?2:0), it.purchased?1:0, it.by||"", it.image||""];
     })
   };
   var json = JSON.stringify(compact);
@@ -640,7 +646,7 @@ function decodeRegistry(code){
       items: compact.i.map(function(a){
         return { id:uid(), name:String(a[0]||""), price:Number(a[1])||0, qty:Number(a[2])||1,
                  link:safeLink(String(a[3]||"")), must:!!(a[4]&1), group:!!(a[4]&2),
-                 purchased:!!a[5], by:String(a[6]||"") };
+                 purchased:!!a[5], by:String(a[6]||""), image:safeLink(String(a[7]||"")) };
       }).filter(function(it){ return it.name; })
     };
   }catch(e){ return null; }
@@ -820,8 +826,11 @@ function renderItems(){
     if(state.mode==="parent")
       actions += '<button class="btn-mini" type="button" data-act="edit" data-id="'+esc(it.id)+'">✏️ Edit</button>'+
                  '<button class="btn-mini danger" type="button" data-act="delete" data-id="'+esc(it.id)+'">🗑️ Delete</button>';
+    var photo = it.image
+      ? '<img class="item-photo" src="'+esc(it.image)+'" alt="" loading="lazy" data-emoji="'+emojiFor(it.name)+'" onerror="var d=document.createElement(\'div\');d.className=\'item-emoji\';d.textContent=this.dataset.emoji;this.replaceWith(d)">'
+      : '<div class="item-emoji" aria-hidden="true">'+emojiFor(it.name)+'</div>';
     return '<li class="item'+(it.purchased?" purchased":"")+'">'+
-      '<div class="item-top"><div class="item-emoji" aria-hidden="true">'+emojiFor(it.name)+'</div>'+
+      '<div class="item-top">'+photo+
       '<div class="item-main"><div class="item-name">'+esc(it.name)+'</div>'+
       '<div class="item-meta">Qty '+qty+(price?" · "+money(price)+" each":" · price in store / online")+'</div>'+
       '<div class="tags">'+tags+'</div></div>'+
@@ -912,7 +921,7 @@ function setRegistry(r, opts){
 function addItem(data){
   var item = {
     id: uid(), name: data.name, price: Number(data.price)||0, qty: Number(data.qty)||1,
-    link: safeLink(data.link), must: !!data.must, group: !!data.group,
+    link: safeLink(data.link), image: safeLink(data.image), must: !!data.must, group: !!data.group,
     purchased: false, by: ""
   };
   state.registry.items.push(item);
@@ -932,7 +941,7 @@ function addItem(data){
    known keys instead of blindly splitting on "&":
      #product=Doona Canopy With Shoulder Pads ONLY&product_url=https://www.mystrollers.com/doona-canopy-with-shoulder-pads-only.html
    product_url, when last, takes the whole rest of the string. */
-var INCOMING_KEYS = ["product_url","productUrl","product","price","add","item","name","title","url","link"];
+var INCOMING_KEYS = ["product_image","productImage","product_url","productUrl","product","price","image","photo","img","add","item","name","title","url","link"];
 function decodeLoose(v, plusAsSpace){
   v = String(v||"").trim();
   if(plusAsSpace) v = v.replace(/\+/g, " ");
@@ -969,7 +978,8 @@ function productFromString(str){
   if(!name && link) name = nameFromProductUrl(link);
   if(!name) return null;
   var price = parseFloat(paramFromString(str, ["price"])) || 0;
-  return { name: name, link: safeLink(link), price: price };
+  var image = decodeLoose(paramFromString(str, ["product_image","productImage","image","photo","img"]), false);
+  return { name: name, link: safeLink(link), price: price, image: safeLink(image) };
 }
 
 /* "doona-canopy-with-shoulder-pads-only.html" -> "Doona Canopy With
@@ -1063,6 +1073,7 @@ function addPendingProduct(){
   if(!p || !state.registry) return false;
   var dup = findDuplicate(p);
   if(dup){
+    if(p.image && dup.image !== p.image){ dup.image = p.image; persist(); render(); }
     state.incomingStatus = "already";
     state.lastAddedId = dup.id;
     cleanIncomingFromUrl();
@@ -1076,7 +1087,7 @@ function addPendingProduct(){
     state.registry.id = uid();
     state.mode = "parent";
   }
-  var item = addItem({name:p.name, link:p.link, price:p.price});
+  var item = addItem({name:p.name, link:p.link, price:p.price, image:p.image});
   state.incomingStatus = "added";
   state.lastAddedId = item.id;
   cleanIncomingFromUrl();
@@ -1090,6 +1101,10 @@ function refreshIncoming(){
   if(!p){ box.classList.remove("show"); box.classList.remove("added"); return; }
   box.classList.add("show");
   $("incomingName").textContent = p.name;
+  var incImg = $("incomingImage");
+  if(p.image){ incImg.src = p.image; incImg.alt = p.name; incImg.style.display = "block";
+    incImg.onerror = function(){ incImg.style.display = "none"; }; }
+  else { incImg.removeAttribute("src"); incImg.style.display = "none"; }
   $("incomingView").style.display = p.link ? "inline-flex" : "none";
   if(p.link) $("incomingView").href = p.link;
   var status = state.incomingStatus || "pending";
