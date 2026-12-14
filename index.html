@@ -283,6 +283,7 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
       <span class="chip">📍 2436 McDonald Ave, Brooklyn</span>
       <span class="chip orange">🎉 10% completion discount</span>
       <span class="chip">🆓 Free registry consults Sun–Thu</span>
+      <span class="chip orange">🚚 Free baby gear delivery &amp; assembly</span>
     </div>
   </header>
 
@@ -519,7 +520,7 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
           <li>One completion order per registry.</li>
           <li>Valid 30 days before through 90 days after the due date.</li>
           <li>Excludes sale and floor-sample items, and gift cards.</li>
-          <li>Delivery &amp; assembly is $149 and is not discounted.</li>
+          <li>Baby gear delivery &amp; assembly is <b>free</b>. Furniture delivery &amp; assembly is $149 and is not discounted.</li>
         </ul>
       </section>
 
@@ -533,7 +534,7 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
           📞 <a href="tel:+17183722229" target="_top">718-372-2229</a><br>
           🛒 <a href="https://www.mystrollers.com" target="_blank" rel="noopener">mystrollers.com</a>
         </p>
-        <p class="hint">Guests can buy registry gifts in store or online — either way, ask them to mark the item purchased here so the list stays current. Delivery &amp; assembly available for $149.</p>
+        <p class="hint">Guests can buy registry gifts in store or online — either way, ask them to mark the item purchased here so the list stays current. We deliver and assemble all baby gear <b>free</b> — only furniture delivery &amp; assembly is $149.</p>
         <button class="btn btn-ghost btn-small" id="newRegistryBtn" type="button" style="display:none">➕ Start another registry</button>
       </section>
     </aside>
@@ -771,7 +772,7 @@ function render(){
       ? "finish the remaining <b>"+money(t.left)+"</b> of this list and save about <b>"+money(save10)+"</b> on one completion order."
       : "one order, 10% off whatever's left on the list.") +
     (r.due ? " Your window: <b>"+addDays(r.due,-30)+" – "+addDays(r.due,90)+"</b> (30 days before to 90 days after the due date)." : " Valid 30 days before to 90 days after the due date.") +
-    " Excludes sale/floor-sample items, gift cards, and $149 delivery &amp; assembly.";
+    " Excludes sale/floor-sample items, gift cards, and furniture delivery &amp; assembly ($149 — baby gear delivery &amp; assembly is free).";
 
   renderItems();
   renderStarter();
@@ -1456,7 +1457,7 @@ $("printBtn").addEventListener("click", function(){
     "<table><thead><tr><th></th><th>Gift</th><th>Qty</th><th>Price</th><th>Status</th></tr></thead><tbody>"+
     (rows||'<tr><td colspan="5">No items yet.</td></tr>')+"</tbody></table>"+
     "<p style='margin-top:16px'>10% completion discount: one order, 30 days before to 90 days after the due date. "+
-    "Excludes sale/floor-sample items, gift cards, and $149 delivery &amp; assembly. "+
+    "Excludes sale/floor-sample items, gift cards, and furniture delivery &amp; assembly ($149; baby gear delivery &amp; assembly is free). "+
     "Free registry consults Sun–Thu — book at calendar.app.google/F56jQR37LPjN9wLz9</p>"+
     "<p>To print: use your browser's Print command (this page is print-ready).</p>";
   document.body.classList.add("printing");
