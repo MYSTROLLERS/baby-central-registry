@@ -414,10 +414,16 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
           <textarea id="updatedLink" readonly aria-label="Updated registry link"></textarea>
           <div class="share-actions">
             <button class="btn btn-teal btn-small" id="copyUpdated" type="button">📋 Copy updated link</button>
-            <a class="btn btn-soft btn-small" id="smsUpdated" href="#">💬 Text it</a>
-            <a class="btn btn-soft btn-small" id="mailUpdated" href="#">✉️ Email it</a>
+            <!-- target="_top": this page is embedded in an iframe on
+                 mystrollers.com, and Chrome blocks sms:/mailto: navigation
+                 inside a frame ("This content is blocked. Contact the
+                 site owner…"). Breaking out to the top page lets the
+                 phone's Messages/Mail app take over. -->
+            <a class="btn btn-soft btn-small" id="smsUpdated" href="#" target="_top">💬 Text it</a>
+            <a class="btn btn-soft btn-small" id="mailUpdated" href="#" target="_top">✉️ Email it</a>
           </div>
           <div class="success" id="updatedCopied">Copied! Paste it in a text or email to the parents.</div>
+          <div class="success" id="updatedTextFallback">Opening Messages… If it doesn't open, your message is copied — open Messages and paste it in.</div>
         </div>
       </section>
 
@@ -477,10 +483,14 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
           <textarea id="shareLink" readonly aria-label="Shareable registry link"></textarea>
           <div class="share-actions">
             <button class="btn btn-orange btn-small" id="copyShare" type="button">📋 Copy link</button>
-            <a class="btn btn-teal btn-small" id="smsShare" href="#">💬 Text</a>
-            <a class="btn btn-soft btn-small" id="mailShare" href="#">✉️ Email</a>
+            <!-- target="_top" — see the note on the Text-it button above:
+                 sms:/mailto: links must break out of the embedding frame
+                 or Chrome blocks them. -->
+            <a class="btn btn-teal btn-small" id="smsShare" href="#" target="_top">💬 Text</a>
+            <a class="btn btn-soft btn-small" id="mailShare" href="#" target="_top">✉️ Email</a>
           </div>
           <div class="success" id="shareCopied">Copied! Send it to family and friends.</div>
+          <div class="success" id="shareTextFallback">Opening Messages… If it doesn't open, your message is copied — open Messages and paste it in.</div>
           <button class="btn btn-ghost btn-small" id="copyMessage" type="button" style="margin-top:10px;width:100%">📝 Copy a ready-to-send message</button>
           <div class="success" id="messageCopied">Message copied — paste it anywhere.</div>
         </div>
@@ -492,7 +502,7 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
           <li><b>Guests send the updated link back</b> to the parents — that newest link is the up-to-date list.</li>
           <li><b>Parents:</b> open the updated link and tap <b>“Save this list on my device”</b> so your saved copy matches.</li>
         </ol>
-        <p class="hint">Because there's no account or server, the <b>newest link is always the truth</b>. If two guests shop at the same time from an older link, a quick text to the parents keeps everyone in sync. For in-store purchases, our team can help mark items too — call <a href="tel:+17183722229">718-372-2229</a>.</p>
+        <p class="hint">Because there's no account or server, the <b>newest link is always the truth</b>. If two guests shop at the same time from an older link, a quick text to the parents keeps everyone in sync. For in-store purchases, our team can help mark items too — call <a href="tel:+17183722229" target="_top">718-372-2229</a>.</p>
         <button class="btn btn-soft btn-small" id="saveShared" type="button" style="display:none;width:100%">💾 Save this list on my device</button>
         <div class="success" id="savedSharedMsg">Saved on this device. You can reopen it anytime from “Your saved registries.”</div>
       </section>
@@ -520,7 +530,7 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
           Baby Central<br>
           2436 McDonald Ave<br>
           Brooklyn, NY 11223<br>
-          📞 <a href="tel:+17183722229">718-372-2229</a><br>
+          📞 <a href="tel:+17183722229" target="_top">718-372-2229</a><br>
           🛒 <a href="https://www.mystrollers.com" target="_blank" rel="noopener">mystrollers.com</a>
         </p>
         <p class="hint">Guests can buy registry gifts in store or online — either way, ask them to mark the item purchased here so the list stays current. Delivery &amp; assembly available for $149.</p>
@@ -530,7 +540,7 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
   </div>
 
   <footer>
-    Baby Central · 2436 McDonald Ave, Brooklyn, NY 11223 · <a href="tel:+17183722229">718-372-2229</a><br>
+    Baby Central · 2436 McDonald Ave, Brooklyn, NY 11223 · <a href="tel:+17183722229" target="_top">718-372-2229</a><br>
     Shop online at <a href="https://www.mystrollers.com" target="_blank" rel="noopener">mystrollers.com</a>
   </footer>
 </div>
@@ -859,6 +869,7 @@ function showUpdatedLink(){
   $("updatedLink").value = url;
   var msg = "🎁 I bought a gift from " + state.registry.parents + "'s Baby Central registry and marked it purchased. Here's the updated registry link: " + url;
   $("smsUpdated").href = "sms:?&body=" + encodeURIComponent(msg);
+  $("smsUpdated").dataset.msg = msg;
   $("mailUpdated").href = "mailto:?subject=" + encodeURIComponent("Updated registry link — gift purchased 🎁") +
                           "&body=" + encodeURIComponent(msg);
   $("updatedBox").classList.add("show");
@@ -1395,6 +1406,18 @@ $("openLinkInput").addEventListener("keydown", function(e){
 $("copyShare").addEventListener("click", function(){ copyText($("shareLink").value, $("shareCopied")); });
 $("copyUpdated").addEventListener("click", function(){ copyText($("updatedLink").value, $("updatedCopied")); });
 $("copyMessage").addEventListener("click", function(){ copyText(this.dataset.msg||$("shareLink").value, $("messageCopied")); });
+/* Text buttons: the link itself (target="_top") opens Messages. As a
+   backup for browsers/webviews that still refuse sms: links, also copy
+   the ready-to-send message and say so — pasting it into Messages
+   always works. No preventDefault: the sms: navigation must proceed. */
+$("smsShare").addEventListener("click", function(){
+  copyText(this.dataset.msg||$("shareLink").value, null);
+  $("shareTextFallback").classList.add("show");
+});
+$("smsUpdated").addEventListener("click", function(){
+  copyText(this.dataset.msg||$("updatedLink").value, null);
+  $("updatedTextFallback").classList.add("show");
+});
 $("saveShared").addEventListener("click", function(){
   if(!state.registry) return;
   state.fromSharedLink = false;
