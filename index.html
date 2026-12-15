@@ -889,6 +889,9 @@ body.guest-view .guest-gc{display:block}
 .guest-gc p{margin:0;color:var(--muted);font-weight:700}
 .guest-gc .gc-amounts{margin-bottom:0}
 .guest-gc a.gc-amt{text-decoration:none;color:inherit;display:inline-block}
+.guest-gc .gc-online-note{margin-top:10px;font-size:14px;line-height:1.45}
+.guest-gc .gc-secondary{margin-top:10px;font-size:13px}
+.guest-gc .gc-secondary a{color:#007A87}
 </style>
 </head>
 <body>
@@ -1178,8 +1181,10 @@ body.guest-view .guest-gc{display:block}
         
         <div class="guest-gc" id="guestGiftCard">
           <h3>🎁 Not sure what to pick? Give a Baby Central gift card</h3>
-          <p>Tap an amount to text the store — or call <a href="tel:+17183722229" target="_top">718-372-2229</a> / buy in store at 2436 McDonald Ave, Brooklyn.</p>
+          <p>Tap an amount to <b>buy online</b> at mystrollers.com.</p>
           <div class="gc-amounts" id="guestGcAmounts"></div>
+          <p class="gc-online-note">On the gift-card page, choose the same amount and enter the <b>parents' name and email</b> as the recipient — the card is emailed to them instantly. Then come back here and mark it purchased.</p>
+          <p class="gc-secondary">Prefer a physical card? Call <a href="tel:+17183722229" target="_top">718-372-2229</a>, <a href="sms:+17183722229" target="_top">text the store</a>, or buy in store at 2436 McDonald Ave, Brooklyn.</p>
         </div>
         <div id="guestNameBlock" style="display:none">
           <label for="guestName">Your name (so the parents can thank you 💌)</label>
@@ -1239,7 +1244,7 @@ body.guest-view .guest-gc{display:block}
 
         <div class="gc-box" id="giftCardBox">
           <h3>🎁 Or add a Baby Central gift card</h3>
-          <p class="sub">Pick an amount — guests can buy it by phone, text, or in store, then mark it purchased here.</p>
+          <p class="sub">Pick an amount — guests can buy it online at mystrollers.com (emailed instantly to you), by phone/text, or in store, then mark it purchased here.</p>
           <div class="gc-amounts" id="gcAmounts" role="group" aria-label="Gift card amount"></div>
           <div class="gc-custom">
             <label for="gcCustom" style="margin:0">Custom $</label>
@@ -1811,7 +1816,8 @@ function renderItems(){
     var actions = "";
     var itemLink=isMystrollersLink(it.link)?normalizeMystrollersLink(it.link).link:"";
     if(it.giftCard && !it.purchased && state.mode==="guest")
-      actions += '<a class="btn btn-buy btn-small" href="tel:+17183722229" target="_top">📞 Buy gift card</a>'+
+      actions += '<a class="btn btn-buy btn-small" href="https://www.mystrollers.com/buy-gift-card" target="_blank" rel="noopener" aria-label="Buy a '+money(price)+' Baby Central gift card online">🎁 Buy gift card online</a>'+
+                 '<a class="btn btn-soft btn-small" href="tel:+17183722229" target="_top">📞 Call store</a>'+
                  '<a class="btn btn-soft btn-small" href="sms:+17183722229?&body='+encodeURIComponent("Hi Baby Central! I'd like to buy a "+money(price)+" gift card for "+state.registry.parents+"'s registry.")+'" target="_top">💬 Text store</a>';
     else if(itemLink && !it.purchased)
       actions += '<a class="btn btn-buy btn-small" href="'+esc(itemLink)+'" target="_blank" rel="noopener">'+(state.mode==="guest"?"Buy Now":"View product")+'</a>';
@@ -1835,7 +1841,7 @@ function renderItems(){
       '<div class="item-meta">Qty '+qty+(price?" · "+money(price)+" each":" · price in store / online")+'</div>'+
       '<div class="item-desired"><span>Desired: '+qty+'</span><span>Purchased: '+(it.purchased?qty:0)+'</span></div>'+
       '<div class="tags">'+tags+'</div>'+
-      (it.giftCard && state.mode==="guest" && !it.purchased ? '<div class="item-gc-hint">Call/text 718-372-2229 or buy in store, then mark it purchased.</div>' : '')+
+      (it.giftCard && state.mode==="guest" && !it.purchased ? '<div class="item-gc-hint">Buy online: choose '+money(price)+' and enter the parents\' name and email as recipient — it\'s emailed to them instantly. Then come back and mark it purchased.</div>' : '')+
       '</div></div>'+
       '<div class="item-footer"><div class="item-price">'+(price?money(price*qty):"See price online")+(qty>1&&price?"<small>"+money(price)+" × "+qty+"</small>":"")+'</div>'+
       '<div class="item-actions">'+actions+'</div></div></li>';
@@ -2856,17 +2862,15 @@ $("addForm").addEventListener("submit", async function(e){
 });
 
 
-/* ---------- v17 gift cards ---------- */
+/* ---------- v17 gift cards; v19 online buy link ---------- */
 var GC_AMOUNTS = [25,50,100,150,250];
 var gcSelected = 50;
 function renderGcAmounts(){
   $("gcAmounts").innerHTML = GC_AMOUNTS.map(function(a){
     return '<button type="button" class="gc-amt'+(a===gcSelected&&!$("gcCustom").value?' active':'')+'" data-gc-amt="'+a+'">$'+a+'</button>';
   }).join("");
-  var parents = state.registry ? state.registry.parents : "the parents";
   $("guestGcAmounts").innerHTML = GC_AMOUNTS.map(function(a){
-    var body = encodeURIComponent("Hi Baby Central! I'd like to buy a $"+a+" gift card for "+parents+"'s registry.");
-    return '<a class="gc-amt" href="sms:+17183722229?&body='+body+'" target="_top">$'+a+'</a>';
+    return '<a class="gc-amt" href="https://www.mystrollers.com/buy-gift-card" target="_blank" rel="noopener" aria-label="Buy a $'+a+' Baby Central gift card online">$'+a+'</a>';
   }).join("");
 }
 $("gcAmounts").addEventListener("click", function(e){
