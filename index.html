@@ -272,6 +272,28 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
 .hero-info{margin-top:16px}
 .hero-info h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px;color:var(--ink)}
 .hero-info .lede{font-size:16px;color:var(--ink);max-width:640px;margin:0 0 14px}
+
+/* Signup-only v2 (Dec 15, 2026): the page Mike asked for is ONLY the
+   signup page — brand + signup card. Everything else stays in the DOM
+   so every ID/function keeps working, but is hidden: paste-a-product,
+   guest steps, benefits hero, consult/store cards, footer, demo and
+   open-a-share-link. Registry tools (list/add/share/paste/bottom bar)
+   appear only once a registry is actually open (after signup, a shared
+   #r= link, or a product-page add); the signup card then hides, like
+   moving to the next page. Steps/benefits/footer/consult/store never
+   show. Saved registries + paste-a-share-link reveal only via Sign in. */
+body:not(.registry-open) #pasteBox,
+body:not(.registry-open) .grid,
+body:not(.registry-open) .bottombar{display:none!important}
+.steps,.hero-info,footer{display:none!important}
+.side>.card:not(#shareCard){display:none!important}
+body.registry-open:not(.show-signup) #create{display:none!important}
+body:not(.show-saved) #savedBlock{display:none!important}
+body:not(.show-saved) #create>label[for="openLinkInput"],
+body:not(.show-saved) #create .open-link-row,
+body:not(.show-saved) #create>.hint{display:none!important}
+#create .form-actions{display:none!important}
+body.show-signup #pasteBox,body.show-signup .grid,body.show-signup .bottombar,body.show-signup #incoming{display:none!important}
 </style>
 </head>
 <body>
@@ -562,6 +584,7 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
         <p class="hint">Because there's no account or server, the <b>newest link is always the truth</b>. If two guests shop at the same time from an older link, a quick text to the parents keeps everyone in sync. For in-store purchases, our team can help mark items too — call <a href="tel:+17183722229" target="_top">718-372-2229</a>.</p>
         <button class="btn btn-soft btn-small" id="saveShared" type="button" style="display:none;width:100%">💾 Save this list on my device</button>
         <div class="success" id="savedSharedMsg">Saved on this device. You can reopen it anytime from “Your saved registries.”</div>
+        <button class="btn btn-ghost btn-small" id="newRegistryBtn" type="button" style="display:none;width:100%;margin-top:10px">➕ Start another registry</button>
       </section>
 
       <!-- CONSULT + TERMS -->
@@ -591,7 +614,6 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
           🛒 <a href="https://www.mystrollers.com" target="_blank" rel="noopener">mystrollers.com</a>
         </p>
         <p class="hint">Guests can buy registry gifts in store or online — either way, ask them to mark the item purchased here so the list stays current. We deliver and assemble all baby gear <b>free</b> — only furniture delivery &amp; assembly is $149.</p>
-        <button class="btn btn-ghost btn-small" id="newRegistryBtn" type="button" style="display:none">➕ Start another registry</button>
       </section>
     </aside>
   </div>
@@ -783,6 +805,7 @@ function visibleItems(){
 function render(){
   var r = state.registry;
   var has = !!r;
+  document.body.classList.toggle("registry-open", has);
   $("registryCard").style.display = has?"block":"none";
   $("shareCard").style.display = has?"block":"none";
   $("bottombar").style.display = has?"block":"none";
@@ -965,6 +988,8 @@ function copyText(text, doneEl){
 function setRegistry(r, opts){
   opts = opts || {};
   state.registry = r;
+  document.body.classList.remove("show-signup");
+  document.body.classList.remove("show-saved");
   state.fromSharedLink = !!opts.fromSharedLink;
   state.mode = opts.mode || (opts.fromSharedLink ? "guest" : "parent");
   state.filter = "all"; state.search = ""; $("search").value = "";
@@ -1157,7 +1182,10 @@ function addPendingProduct(){
 function refreshIncoming(){
   var p = state.pendingProduct;
   var box = $("incoming");
-  if(!p){ box.classList.remove("show"); box.classList.remove("added"); return; }
+  // Signup-only: with no registry open the pending product stays hidden
+  // behind the signup form; creating the registry adds it (createForm)
+  // and only then does this banner confirm it.
+  if(!p || !state.registry){ box.classList.remove("show"); box.classList.remove("added"); return; }
   box.classList.add("show");
   $("incomingName").textContent = p.name;
   var incImg = $("incomingImage");
@@ -1309,6 +1337,13 @@ $("openSaved").addEventListener("click", function(){
   }
 });
 
+$("signupSignIn").addEventListener("click", function(e){
+  e.preventDefault();
+  document.body.classList.add("show-saved");
+  renderSavedList();
+  (loadSaved().length ? $("savedSelect") : $("openLinkInput")).focus();
+});
+
 $("demoBtn").addEventListener("click", function(){
   var due = new Date(); due.setDate(due.getDate()+60);
   var r = {
@@ -1328,6 +1363,7 @@ $("demoBtn").addEventListener("click", function(){
 $("newRegistryBtn").addEventListener("click", function(){
   ["firstName","partnerFirstName","lastName","due","signupEmail","signupPhone","signupPassword"].forEach(function(id){ $(id).value=""; });
   $("signupTips").checked=false;
+  document.body.classList.add("show-signup");
   $("create").scrollIntoView({behavior:"smooth"});
   $("firstName").focus();
 });
@@ -1604,7 +1640,7 @@ function boot(){
   var activeId = null;
   try{ activeId = localStorage.getItem(LS_ACTIVE); }catch(e){}
   var active = saved.filter(function(r){ return r.id===activeId; })[0] || saved[saved.length-1];
-  if(active){
+  if(active && state.pendingProduct){
     setRegistry(active, {mode:"parent"});
     // Never silently add to the demo list, or on a referrer guess.
     if(state.pendingProduct && state.incomingAuto && !active.demo) addPendingProduct();
@@ -1637,6 +1673,18 @@ function handleLateLinkInfo(sourceString){
     }
   } else if(incoming && state.registry && !state.fromSharedLink && !state.registry.demo){
     addPendingProduct();
+    window.scrollTo(0,0);
+  } else if(incoming && !state.registry){
+    var savedLate = loadSaved();
+    var activeLateId = null;
+    try{ activeLateId = localStorage.getItem(LS_ACTIVE); }catch(e){}
+    var activeLate = savedLate.filter(function(r){ return r.id===activeLateId; })[0] || savedLate[savedLate.length-1];
+    if(activeLate && !activeLate.demo){
+      setRegistry(activeLate, {mode:"parent"});
+      addPendingProduct();
+    } else {
+      refreshIncoming();
+    }
     window.scrollTo(0,0);
   } else if(incoming){
     refreshIncoming();
