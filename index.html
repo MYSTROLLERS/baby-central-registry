@@ -898,6 +898,20 @@ body.guest-view .guest-gc{display:block}
 .guest-gc .gc-online-note{margin-top:10px;font-size:14px;line-height:1.45}
 .guest-gc .gc-secondary{margin-top:10px;font-size:13px}
 .guest-gc .gc-secondary a{color:#007A87}
+
+/* v21 duplicate cleanup (Dec 15, 2026): context-aware nav, one print
+   control per view, mobile bottom bar replaces top Share/Add, parent
+   footer removed (completion box covers it), shared guests get no
+   Parent/Guest toggle. Features unchanged. */
+#navMyRegistry{display:none}
+body.owner-open #navMyRegistry{display:inline-flex;background:var(--navy);border-color:var(--navy);color:#fff}
+body.owner-open #navCreate,body.owner-open #navSignIn{display:none!important}
+body.shared-guest #registryCard .mode{display:none!important}
+body.parent-view #guestPrintBtn{display:none!important}
+body.parent-view .guest-footer{display:none!important}
+@media(max-width:859px){
+  body.parent-view #regShareBtn,body.parent-view #regAddBtn{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -935,6 +949,7 @@ body.guest-view .guest-gc{display:block}
       <div class="brand-sub">Brooklyn · Registry</div>
     </div>
     <nav class="registry-nav" aria-label="Registry">
+      <button type="button" id="navMyRegistry">My Registry</button>
       <button type="button" id="navCreate">Create Registry</button>
       <button type="button" id="navFind">Find a Registry</button>
       <button type="button" id="navHow">How It Works</button>
@@ -966,7 +981,6 @@ body.guest-view .guest-gc{display:block}
             <div class="signup-eyebrow">Baby Registry</div>
             <h2>Welcome back</h2>
             <p class="sub">Sign in to see your list, add gifts, and share it with family and friends.</p>
-            <div class="signup-offer"><strong>Your registry, your way</strong><br>Free consult + 10% completion discount*</div>
           </div>
           <div>
 
@@ -980,7 +994,6 @@ body.guest-view .guest-gc{display:block}
 
         <form id="createForm" class="signup-form" novalidate>
           <h3>Sign up</h3>
-          <p class="sub">Start your registry today — it's free.</p>
           <div class="row2">
             <div><label for="firstName">Your first name *</label><input type="text" id="firstName" placeholder="First name" autocomplete="given-name" required></div>
             <div><label for="partnerFirstName">Partner's first name</label><input type="text" id="partnerFirstName" placeholder="First name" autocomplete="off"></div>
@@ -999,14 +1012,12 @@ body.guest-view .guest-gc{display:block}
           <div class="error" id="createError"></div>
           <button class="btn signup-submit" type="submit" id="createBtn">Create My Registry</button>
           <p class="signup-signin">Already have a registry? <a href="#savedBlock" id="signupSignIn">Sign in</a></p>
-          <p class="signin-guest"><a href="#find" id="signupFind">Shopping for someone? Find a registry</a></p>
           <p class="hint" id="signupHint">Your signup details stay on this device for now and are never included in your share link.</p>
           <div class="form-actions"><button class="btn btn-ghost btn-small" type="button" id="demoBtn">👀 See a demo list</button></div>
         </form>
 
         <form id="signinForm" class="signup-form" novalidate>
           <h3>Sign in</h3>
-          <p class="sub">Welcome back to your baby registry.</p>
           <label for="signinEmail">Email address</label>
           <input type="email" id="signinEmail" placeholder="you@example.com" autocomplete="email" required>
           <label for="signinPassword">Password</label>
@@ -1020,7 +1031,6 @@ body.guest-view .guest-gc{display:block}
           <button class="btn signup-submit" type="submit" id="signinBtn">Sign In</button>
           <div class="signin-or">or</div>
           <p class="signup-signin">New to Baby Central? <a href="#create" id="signinCreate">Create my registry</a></p>
-          <p class="signin-guest"><a href="#find" id="signinGuest">Opening a family's registry? Find it or paste their share link</a></p>
           <p class="hint" id="signinHint">Sign-in works on the device where you signed up for now — your details are never included in your share link.</p>
         </form>
 
@@ -1038,7 +1048,6 @@ body.guest-view .guest-gc{display:block}
 
         <form id="findForm" class="signup-form" novalidate>
           <h3>Find a Registry</h3>
-          <p class="sub">Enter the parents' names to find their list.</p>
           <div class="row2">
             <div><label for="findFirstName">First name *</label><input type="text" id="findFirstName" placeholder="First name" autocomplete="off" required></div>
             <div><label for="findLastName">Last name *</label><input type="text" id="findLastName" placeholder="Last name" autocomplete="off" required></div>
@@ -1057,7 +1066,6 @@ body.guest-view .guest-gc{display:block}
             </div>
             <div class="error" id="findPasteError"></div>
           </div>
-          <p class="signup-signin">Creating your own? <a href="#create" id="findCreate">Create my registry</a></p>
         </form>
           </div>
         </div>
@@ -1096,27 +1104,7 @@ body.guest-view .guest-gc{display:block}
   </section>
 
 
-  <!-- GUEST STEPS -->
-  <section class="steps" aria-label="How buying a gift works">
-    <div class="step"><div class="num">1</div><div><h3>Pick a gift</h3><p>Family opens the shared link and chooses something still needed.</p></div></div>
-    <div class="step"><div class="num">2</div><div><h3>Buy it</h3><p>On <a href="https://www.mystrollers.com" target="_blank" rel="noopener">mystrollers.com</a> or in store at 2436 McDonald Ave, Brooklyn.</p></div></div>
-    <div class="step"><div class="num">3</div><div><h3>Mark purchased</h3><p id="guestStepMark">Tap “Mark as purchased,” then send the updated link back to the parents.</p></div></div>
-  </section>
 
-  <section class="card hero-info" aria-label="Registry benefits">
-    <h1>Your baby registry, <span class="hl">made simple</span> <span class="hl2">&amp; shareable</span> 🎁</h1>
-    <p class="lede">Build your list, send one link to family and friends, and they buy on mystrollers.com or in our Brooklyn store — then mark it purchased so nobody doubles up.</p>
-    <div class="hero-ctas">
-      <a class="btn btn-orange" href="#create" id="heroCreate">✏️ Create my registry</a>
-      <a class="btn btn-ghost" href="https://calendar.app.google/F56jQR37LPjN9wLz9" target="_blank" rel="noopener">📅 Book a free consult</a>
-    </div>
-    <div class="hero-meta">
-      <span class="chip">📍 2436 McDonald Ave, Brooklyn</span>
-      <span class="chip orange">🎉 10% completion discount</span>
-      <span class="chip">🆓 Free registry consults Sun–Thu</span>
-      <span class="chip orange">🚚 Free baby gear delivery &amp; assembly</span>
-    </div>
-  </section>
 
   <div class="grid">
     <main>
@@ -1181,7 +1169,6 @@ body.guest-view .guest-gc{display:block}
           </div>
         </div>
         <div class="guest-shipping" id="guestShipping">
-          🚚 <b>Baby gear is delivered &amp; assembled FREE.</b> Furniture delivery &amp; assembly is $149.<br>
           Buy online at <a href="https://www.mystrollers.com" target="_blank" rel="noopener">mystrollers.com</a> or in store at Baby Central, 2436 McDonald Ave, Brooklyn, NY 11223 · <a href="tel:+17183722229" target="_top">718-372-2229</a>.<br>
           <span id="guestShippingMark">After buying, tap <b>“Mark as purchased”</b> on the gift and send the updated link back to the parents so nobody buys it twice.</span>
         </div>
@@ -1217,7 +1204,7 @@ body.guest-view .guest-gc{display:block}
           <h3 id="updatedTitle">✅ Thank you! One last step</h3>
           <p id="updatedText">Send this <b>updated link</b> back to the parents so their list shows your gift as purchased and nobody buys it twice.</p>
           <textarea id="updatedLink" readonly aria-label="Updated registry link"></textarea>
-          <div class="share-actions">
+          <div class="share-actions" id="updatedActions">
             <button class="btn btn-teal btn-small" id="copyUpdated" type="button">📋 Copy updated link</button>
             <!-- target="_top": this page is embedded in an iframe on
                  mystrollers.com, and Chrome blocks sms:/mailto: navigation
@@ -1231,7 +1218,7 @@ body.guest-view .guest-gc{display:block}
           <div class="success" id="updatedTextFallback">Opening Messages… If it doesn't open, your message is copied — open Messages and paste it in.</div>
         </div>
         <div class="completion" id="completionBox"></div>
-        <div class="guest-footer">Baby gear delivered &amp; assembled FREE &nbsp;•&nbsp; Furniture delivery &amp; assembly $149 &nbsp;•&nbsp; 10% completion discount*</div>
+        <div class="guest-footer">🚚 Baby gear delivered &amp; assembled FREE &nbsp;•&nbsp; Furniture delivery &amp; assembly $149</div>
       </section>
 
       <!-- ADD ITEM (parent) -->
@@ -1295,19 +1282,7 @@ body.guest-view .guest-gc{display:block}
           <button class="btn btn-ghost btn-small" id="copyMessage" type="button" style="margin-top:10px;width:100%">📝 Copy a ready-to-send message</button>
           <div class="success" id="messageCopied">Message copied — paste it anywhere.</div>
         </div>
-        <div class="share-foot">
-          <a class="btn btn-teal" href="https://calendar.app.google/F56jQR37LPjN9wLz9" target="_blank" rel="noopener">📅 Book free consult</a>
-          <div class="share-note">🚚 Baby gear delivered &amp; assembled FREE<br><span style="color:var(--muted)">Furniture delivery &amp; assembly $149</span></div>
-        </div>
 
-        <h3 style="margin-top:18px;font-size:18px">How sharing works</h3>
-        <ol class="how">
-          <li><b>Parents:</b> build the list, copy the link above, text or email it to family.</li>
-          <li><b>Guests:</b> open the link, pick a gift, buy it on mystrollers.com or in store, then tap <b>“Mark as purchased.”</b></li>
-          <li id="shareStepGuest"><b>Guests send the updated link back</b> to the parents — that newest link is the up-to-date list.</li>
-          <li id="shareStepParent"><b>Parents:</b> open the updated link and tap <b>“Save this list on my device”</b> so your saved copy matches.</li>
-        </ol>
-        <p class="hint" id="sharingHint">Because there's no account or server, the <b>newest link is always the truth</b>. If two guests shop at the same time from an older link, a quick text to the parents keeps everyone in sync. For in-store purchases, our team can help mark items too — call <a href="tel:+17183722229" target="_top">718-372-2229</a>.</p>
         <button class="btn btn-soft btn-small" id="saveShared" type="button" style="display:none;width:100%">💾 Save this list on my device</button>
         <div class="success" id="savedSharedMsg">Saved on this device. You can reopen it anytime from “Your saved registries.”</div>
         <button class="btn btn-ghost btn-small" id="newRegistryBtn" type="button" style="display:none;width:100%;margin-top:10px">➕ Start another registry</button>
@@ -1328,41 +1303,10 @@ body.guest-view .guest-gc{display:block}
         </details>
       </section>
 
-      <!-- CONSULT + TERMS -->
-      <section class="card">
-        <h2>Free registry consult <span class="dot">•</span></h2>
-        <p class="sub">Not sure what you need? Sit down with our team in Brooklyn — strollers, car seats, nursery furniture, the works. Free, 30 minutes, Sunday–Thursday.</p>
-        <a class="btn btn-teal" style="width:100%" href="https://calendar.app.google/F56jQR37LPjN9wLz9" target="_blank" rel="noopener">📅 Book my free consult</a>
-        <div class="completion" style="margin-top:16px">
-          <b>🎉 10% completion discount:</b> after the shower, finish your list for 10% off — one order, from 30 days before to 90 days after your due date.
-        </div>
-        <ul class="terms">
-          <li>One completion order per registry.</li>
-          <li>Valid 30 days before through 90 days after the due date.</li>
-          <li>Excludes sale and floor-sample items, and gift cards.</li>
-          <li>Baby gear delivery &amp; assembly is <b>free</b>. Furniture delivery &amp; assembly is $149 and is not discounted.</li>
-        </ul>
-      </section>
 
-      <!-- STORE -->
-      <section class="card">
-        <h2>Visit the store <span class="dot">•</span></h2>
-        <p class="store-lines">
-          Baby Central<br>
-          2436 McDonald Ave<br>
-          Brooklyn, NY 11223<br>
-          📞 <a href="tel:+17183722229" target="_top">718-372-2229</a><br>
-          🛒 <a href="https://www.mystrollers.com" target="_blank" rel="noopener">mystrollers.com</a>
-        </p>
-        <p class="hint">Guests can buy registry gifts in store or online — either way, ask them to mark the item purchased here so the list stays current. We deliver and assemble all baby gear <b>free</b> — only furniture delivery &amp; assembly is $149.</p>
-      </section>
     </aside>
   </div>
 
-  <footer>
-    Baby Central · 2436 McDonald Ave, Brooklyn, NY 11223 · <a href="tel:+17183722229" target="_top">718-372-2229</a><br>
-    Shop online at <a href="https://www.mystrollers.com" target="_blank" rel="noopener">mystrollers.com</a>
-  </footer>
 </div>
 
 <!-- Mobile bottom actions -->
@@ -1543,12 +1487,8 @@ function refreshBackendHints(){
   $("signupHint").textContent = "Your account is saved securely with Baby Central, so you can sign in from any device. Your password is never included in your share link.";
   $("signinHint").textContent = "Sign in from any device with your email and password. Your password is never included in your share link.";
   $("findHint").textContent = "Search by the parents' first and last names, or paste their short share link below.";
-  $("guestStepMark").textContent = "Tap \u201cMark as purchased\u201d \u2014 the parents' list updates right away.";
   $("guestShippingMark").innerHTML = "After buying, tap <b>\u201cMark as purchased\u201d</b> on the gift so the list updates right away and nobody buys it twice.";
   $("shareHint").innerHTML = "Anyone who opens this <b>short link</b> sees your registry \u2014 no account needed. Changes and purchases update the same list for everyone.";
-  $("shareStepGuest").innerHTML = "<b>Guests tap \u201cMark as purchased\u201d</b> \u2014 the registry updates right away for everyone.";
-  $("shareStepParent").innerHTML = "<b>Parents:</b> sign in anytime, on any device, to see purchases and update your list.";
-  $("sharingHint").innerHTML = "Your list is saved to your Baby Central registry account, so the <b>same short link always shows the latest list</b>. For in-store purchases, our team can help mark items too \u2014 call <a href=\"tel:+17183722229\" target=\"_top\">718-372-2229</a>.";
 }
 function invalidShortCodeMessage(code){
   return code
@@ -1705,6 +1645,9 @@ function render(){
   var r = state.registry;
   var has = !!r;
   document.body.classList.toggle("registry-open", has);
+  document.body.classList.toggle("owner-open", has && !state.fromSharedLink);
+  document.body.classList.toggle("shared-guest", has && state.fromSharedLink && state.mode!=="parent");
+  $("howCreate").textContent = (has && !state.fromSharedLink) ? "My Registry" : "Create My Registry";
   document.body.classList.toggle("guest-view", has && state.mode!=="parent");
   document.body.classList.toggle("parent-view", has && state.mode==="parent");
   document.body.classList.toggle("guest-list", has && state.mode!=="parent" && state.guestLayout==="list");
@@ -1734,15 +1677,9 @@ function render(){
   $("modeParent").classList.toggle("active", parentMode);
   $("modeGuest").classList.toggle("active", !parentMode);
   $("saveShared").style.display = (has && state.fromSharedLink)?"block":"none";
-  if(has && !r.demo && parentMode){
-    $("heroCreate").textContent = "➕ Add a Gift";
-    $("heroCreate").setAttribute("href", "#addCard");
-  } else {
-    $("heroCreate").textContent = "✏️ Create my registry";
-    $("heroCreate").setAttribute("href", "#create");
-  }
   renderSavedList();
   if(!has) return;
+  $("guestGiftCard").style.display = r.items.some(function(it){ return it.giftCard; }) ? "none" : "";
 
   $("regTitle").innerHTML = esc(r.parents) + (r.demo?'<span class="demo-tag">DEMO</span>':"");
   var dueBits = [];
@@ -1892,17 +1829,9 @@ function updateShareLinks(){
   var r = state.registry;
   if(r && r.shortCode){
     $("shareHint").innerHTML = "Anyone who opens this <b>short link</b> sees your registry \u2014 no account needed. Changes and purchases update the same list for everyone.";
-    $("shareStepGuest").innerHTML = "<b>Guests tap \u201cMark as purchased\u201d</b> \u2014 the registry updates right away for everyone.";
-    $("shareStepParent").innerHTML = "<b>Parents:</b> sign in anytime, on any device, to see purchases and update your list.";
-    $("sharingHint").innerHTML = "Your list is saved to your Baby Central registry account, so the <b>same short link always shows the latest list</b>. For in-store purchases, our team can help mark items too \u2014 call <a href=\"tel:+17183722229\" target=\"_top\">718-372-2229</a>.";
-    $("guestStepMark").textContent = "Tap \u201cMark as purchased\u201d \u2014 the parents' list updates right away.";
     $("guestShippingMark").innerHTML = "After buying, tap <b>\u201cMark as purchased\u201d</b> on the gift so the list updates right away and nobody buys it twice.";
   } else if(r){
     $("shareHint").innerHTML = "This link <b>contains your whole list</b> \u2014 names, due date, every item and what's already purchased. Anyone who opens it sees the registry, no account needed.";
-    $("shareStepGuest").innerHTML = "<b>Guests send the updated link back</b> to the parents \u2014 that newest link is the up-to-date list.";
-    $("shareStepParent").innerHTML = "<b>Parents:</b> open the updated link and tap <b>\u201cSave this list on my device\u201d</b> so your saved copy matches.";
-    $("sharingHint").innerHTML = "For this older link, the <b>newest link is always the truth</b>. If two guests shop at the same time from an older link, a quick text to the parents keeps everyone in sync. For in-store purchases, our team can help mark items too \u2014 call <a href=\"tel:+17183722229\" target=\"_top\">718-372-2229</a>.";
-    $("guestStepMark").textContent = "Tap \u201cMark as purchased,\u201d then send the updated link back to the parents.";
     $("guestShippingMark").innerHTML = "After buying, tap <b>\u201cMark as purchased\u201d</b> on the gift and send the updated link back to the parents so nobody buys it twice.";
   }
   $("shareLink").value = url;
@@ -1922,10 +1851,14 @@ function showUpdatedLink(){
     $("updatedTitle").textContent = "✅ Thank you! You're all set";
     $("updatedText").innerHTML = "Your gift is marked purchased and the parents' list is already updated. You can keep this <b>same short link</b> if you want to shop again.";
     $("copyUpdated").textContent = "📋 Copy registry link";
+    $("updatedLink").style.display = "none";
+    $("updatedActions").style.display = "none";
   } else {
     $("updatedTitle").textContent = "✅ Thank you! One last step";
     $("updatedText").innerHTML = "Send this <b>updated link</b> back to the parents so their list shows your gift as purchased and nobody buys it twice.";
     $("copyUpdated").textContent = "📋 Copy updated link";
+    $("updatedLink").style.display = "";
+    $("updatedActions").style.display = "";
   }
   $("updatedLink").value = url;
   var msg = "🎁 I bought a gift from " + state.registry.parents + "'s Baby Central registry and marked it purchased. Here's the updated registry link: " + url;
@@ -2437,12 +2370,21 @@ function updateNav(){
   $("navHow").classList.toggle("nav-active", how);
   $("navSignIn").classList.toggle("nav-active", signin);
   $("navCreate").classList.toggle("nav-active", !find && !signin && !how && !document.body.classList.contains("registry-open"));
+  $("navMyRegistry").classList.toggle("nav-active", !find && !signin && !how && document.body.classList.contains("owner-open"));
 }
 new MutationObserver(updateNav).observe(document.body,{attributes:true,attributeFilter:["class"]});
+function showMyRegistry(){
+  document.body.classList.remove("show-signup","show-signin","show-find","show-how","show-saved","show-reset");
+  render();
+  $("registryCard").scrollIntoView({behavior:"smooth"});
+}
+$("navMyRegistry").addEventListener("click", showMyRegistry);
 $("navCreate").addEventListener("click", function(){ showSignup(); });
 $("navFind").addEventListener("click", function(){ showFind(); });
 $("navHow").addEventListener("click", function(){ showHow(); });
-$("howCreate").addEventListener("click", function(){ showSignup(); });
+$("howCreate").addEventListener("click", function(){
+  if(document.body.classList.contains("owner-open")) showMyRegistry(); else showSignup();
+});
 $("navSignIn").addEventListener("click", function(){ showSignin(); });
 async function signOutParent(){
   var btn = $("parentSignOutBtn");
@@ -2474,8 +2416,6 @@ async function signOutParent(){
   btn.textContent = "Sign out";
 }
 $("parentSignOutBtn").addEventListener("click", signOutParent);
-$("signupFind").addEventListener("click", function(e){ e.preventDefault(); showFind(); });
-$("findCreate").addEventListener("click", function(e){ e.preventDefault(); showSignup(); });
 $("signupSignIn").addEventListener("click", function(e){
   e.preventDefault();
   showSignin();
@@ -2483,10 +2423,6 @@ $("signupSignIn").addEventListener("click", function(e){
 $("signinCreate").addEventListener("click", function(e){
   e.preventDefault();
   showSignup();
-});
-$("signinGuest").addEventListener("click", function(e){
-  e.preventDefault();
-  showFind();
 });
 $("signinForgot").addEventListener("click", function(e){
   e.preventDefault();
