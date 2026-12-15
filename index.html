@@ -294,6 +294,24 @@ body:not(.show-saved) #create .open-link-row,
 body:not(.show-saved) #create>.hint{display:none!important}
 #create .form-actions{display:none!important}
 body.show-signup #pasteBox,body.show-signup .grid,body.show-signup .bottombar,body.show-signup #incoming{display:none!important}
+
+/* Sign-in page v3 (Dec 15, 2026): approved sample — Welcome back intro
+   + email/password card. Toggles with signup inside #create; only one
+   of the two pages shows at a time, everything else stays hidden as
+   in signup-only v2. Saved registries + paste-a-share-link still
+   reveal via the small links under the sign-in card (show-saved). */
+body:not(.show-signin) .signin-intro,body:not(.show-signin) #signinForm{display:none!important}
+body.show-signin .signup-intro,body.show-signin #createForm{display:none!important}
+.signin-intro h2{font-size:34px;line-height:1.08;margin:4px 0 10px}
+.signin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.signin-remember{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--muted);margin:0}
+.signin-remember input{width:auto;margin:0}
+.signin-forgot{font-weight:900;color:#c65d86;text-decoration:none}
+.signin-or{display:flex;align-items:center;gap:12px;margin:18px 0 0;color:var(--muted);font-size:14px}
+.signin-or:before,.signin-or:after{content:"";flex:1;border-top:1px solid var(--line)}
+.signin-guest{text-align:center;margin:10px 0 0;font-size:14px}
+.signin-guest a{font-weight:700;color:var(--muted)}
+@media(max-width:760px){.signin-intro h2{font-size:29px}}
 </style>
 </head>
 <body>
@@ -346,6 +364,12 @@ body.show-signup #pasteBox,body.show-signup .grid,body.show-signup .bottombar,bo
             </div>
             <div class="signup-offer"><strong>FREE registry consult</strong><br>Plus 10% completion discount*</div>
           </div>
+          <div class="signin-intro">
+            <div class="signup-eyebrow">Baby Registry</div>
+            <h2>Welcome back</h2>
+            <p class="sub">Sign in to see your list, add gifts, and share it with family and friends.</p>
+            <div class="signup-offer"><strong>Your registry, your way</strong><br>Free consult + 10% completion discount*</div>
+          </div>
           <div>
 
         <div id="savedBlock" style="display:none">
@@ -379,6 +403,25 @@ body.show-signup #pasteBox,body.show-signup .grid,body.show-signup .bottombar,bo
           <p class="signup-signin">Already have a registry? <a href="#savedBlock" id="signupSignIn">Sign in</a></p>
           <p class="hint">Your signup details stay on this device for now and are never included in your share link.</p>
           <div class="form-actions"><button class="btn btn-ghost btn-small" type="button" id="demoBtn">👀 See a demo list</button></div>
+        </form>
+
+        <form id="signinForm" class="signup-form" novalidate>
+          <h3>Sign in</h3>
+          <p class="sub">Welcome back to your baby registry.</p>
+          <label for="signinEmail">Email address</label>
+          <input type="email" id="signinEmail" placeholder="you@example.com" autocomplete="email" required>
+          <label for="signinPassword">Password</label>
+          <input type="password" id="signinPassword" placeholder="••••••••" autocomplete="current-password" required>
+          <div class="signin-row">
+            <label class="signin-remember"><input type="checkbox" id="signinRemember"> <span>Remember me</span></label>
+            <a href="#" class="signin-forgot" id="signinForgot">Forgot password?</a>
+          </div>
+          <div class="error" id="signinError"></div>
+          <button class="btn signup-submit" type="submit" id="signinBtn">Sign In</button>
+          <div class="signin-or">or</div>
+          <p class="signup-signin">New to Baby Central? <a href="#create" id="signinCreate">Create my registry</a></p>
+          <p class="signin-guest"><a href="#" id="signinGuest">Opening a family's registry? Paste their share link</a></p>
+          <p class="hint">Sign-in works on the device where you signed up for now — your details are never included in your share link.</p>
         </form>
           </div>
         </div>
@@ -641,6 +684,7 @@ body.show-signup #pasteBox,body.show-signup .grid,body.show-signup .bottombar,bo
 var LS_KEY = "babyCentralRegistries.v1";
 var LS_ACTIVE = "babyCentralActiveRegistry.v1";
 var LS_PROFILE = "babyCentralRegistryProfile.v1";
+var LS_REMEMBER = "babyCentralRegistryRemember.v1";
 
 var STARTER = [
   {group:"🚼 Gear", items:["Stroller","Infant car seat","Car seat base","Baby carrier / wrap","Diaper bag","Stroller organizer"]},
@@ -739,6 +783,10 @@ function registryFromHash(){
 }
 
 
+function loadProfile(){
+  try{ var v = JSON.parse(localStorage.getItem(LS_PROFILE)||"null"); return (v && typeof v==="object") ? v : null; }
+  catch(e){ return null; }
+}
 async function hashPassword(password, salt){
   try{
     var data = new TextEncoder().encode(salt + ":" + password);
@@ -989,6 +1037,7 @@ function setRegistry(r, opts){
   opts = opts || {};
   state.registry = r;
   document.body.classList.remove("show-signup");
+  document.body.classList.remove("show-signin");
   document.body.classList.remove("show-saved");
   state.fromSharedLink = !!opts.fromSharedLink;
   state.mode = opts.mode || (opts.fromSharedLink ? "guest" : "parent");
@@ -1337,11 +1386,90 @@ $("openSaved").addEventListener("click", function(){
   }
 });
 
+/* ---------- Sign in (local profile on this device) ---------- */
+function showSignin(){
+  document.body.classList.remove("show-saved");
+  document.body.classList.add("show-signin");
+  var remembered = "";
+  try{ remembered = localStorage.getItem(LS_REMEMBER) || ""; }catch(e){}
+  if(remembered && !$("signinEmail").value){
+    $("signinEmail").value = remembered;
+    $("signinRemember").checked = true;
+  }
+  $("create").scrollIntoView({behavior:"smooth"});
+  ($("signinEmail").value ? $("signinPassword") : $("signinEmail")).focus();
+}
+function showSignup(){
+  document.body.classList.remove("show-signin");
+  document.body.classList.remove("show-saved");
+  $("create").scrollIntoView({behavior:"smooth"});
+  $("firstName").focus();
+}
 $("signupSignIn").addEventListener("click", function(e){
+  e.preventDefault();
+  showSignin();
+});
+$("signinCreate").addEventListener("click", function(e){
+  e.preventDefault();
+  showSignup();
+});
+$("signinGuest").addEventListener("click", function(e){
   e.preventDefault();
   document.body.classList.add("show-saved");
   renderSavedList();
-  (loadSaved().length ? $("savedSelect") : $("openLinkInput")).focus();
+  $("openLinkInput").focus();
+});
+$("signinForgot").addEventListener("click", function(e){
+  e.preventDefault();
+  var err = $("signinError");
+  err.textContent = "Passwords are saved only on this device for now, so we can't email a reset yet. If your registry is saved on this device, open it below — or create a new registry.";
+  err.classList.add("show");
+  if(loadSaved().length){
+    document.body.classList.add("show-saved");
+    renderSavedList();
+    $("savedSelect").focus();
+  }
+});
+$("signinForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var email = $("signinEmail").value.trim();
+  var password = $("signinPassword").value;
+  var err = $("signinError");
+  function fail(msg, id){ err.textContent = msg; err.classList.add("show"); if(id) $(id).focus(); }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please add a valid email address.", "signinEmail");
+  if(!password) return fail("Please add your password.", "signinPassword");
+  var profile = loadProfile();
+  if(!profile || !profile.passwordHash || !profile.passwordSalt ||
+     String(profile.email||"").trim().toLowerCase() !== email.toLowerCase()){
+    return fail("We couldn't find a registry with that email on this device. Check the email, or create your registry — sign-in works on the device where you signed up.", "signinEmail");
+  }
+  var hash = await hashPassword(password, profile.passwordSalt);
+  if(!hash) return fail("Sign-in needs a secure (https) page. Please open registry.mystrollers.com and try again.", "signinPassword");
+  if(hash !== profile.passwordHash){
+    return fail("That password doesn't match this registry. Please try again.", "signinPassword");
+  }
+  err.classList.remove("show");
+  try{
+    if($("signinRemember").checked) localStorage.setItem(LS_REMEMBER, email);
+    else localStorage.removeItem(LS_REMEMBER);
+  }catch(e2){}
+  $("signinPassword").value = "";
+  var found = loadSaved().filter(function(r){ return r.id===profile.registryId; })[0];
+  if(!found){
+    // Profile survived but the list didn't (cleared storage): reopen an
+    // empty registry under the same name/due date rather than dead-end.
+    var parents = profile.partnerFirstName
+      ? profile.firstName + " & " + profile.partnerFirstName + " " + profile.lastName
+      : profile.firstName + " " + profile.lastName;
+    found = { id:profile.registryId || uid(), parents:parents, due:profile.dueDate||"", baby:"", demo:false, items:[] };
+  }
+  setRegistry(found, {mode:"parent"});
+  if(state.pendingProduct && state.incomingAuto && state.incomingStatus==="pending" && !found.demo){
+    addPendingProduct();
+    $("incoming").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  $("registryCard").scrollIntoView({behavior:"smooth"});
 });
 
 $("demoBtn").addEventListener("click", function(){
@@ -1363,6 +1491,7 @@ $("demoBtn").addEventListener("click", function(){
 $("newRegistryBtn").addEventListener("click", function(){
   ["firstName","partnerFirstName","lastName","due","signupEmail","signupPhone","signupPassword"].forEach(function(id){ $(id).value=""; });
   $("signupTips").checked=false;
+  document.body.classList.remove("show-signin");
   document.body.classList.add("show-signup");
   $("create").scrollIntoView({behavior:"smooth"});
   $("firstName").focus();
