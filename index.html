@@ -81,13 +81,7 @@ button{cursor:pointer}
 .incoming:after{content:"";display:block;clear:both}
 @media(max-width:560px){.incoming-photo{width:92px;height:92px;margin-right:13px}}
 
-/* Paste-a-product-link box — the always-works way to add an item,
-   right under the hero where someone landing from a product page sees it */
-.pastebox{border:3px solid var(--orange);background:linear-gradient(160deg,var(--orange-soft),#fff)}
-.pastebox h2{font-size:clamp(22px,4vw,28px);color:var(--teal-dark)}
-.pastebox .paste-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
-.pastebox .paste-row input{flex:1 1 260px}
-.pastebox .paste-row .btn{flex:1 1 220px}
+/* v7: duplicate paste-a-product box removed — one Add a Gift form only. */
 .open-link-row{display:flex;gap:8px;margin-top:4px}
 .open-link-row input{flex:1;min-width:0}
 
@@ -182,13 +176,6 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(169,214,211,.65);
 .empty h3{font-size:21px;color:var(--ink);margin-bottom:5px}
 .empty p{margin:0 auto 14px;max-width:380px}
 
-/* Starter checklist */
-.starter-group{margin-top:14px}
-.starter-group h3{font-size:17px;color:var(--teal-dark);margin-bottom:8px}
-.starter-items{display:flex;flex-wrap:wrap;gap:8px}
-.starter-items button{min-height:44px;padding:9px 14px;border-radius:999px;border:2px dashed var(--teal);background:var(--teal-soft);font-weight:900;font-size:14px;color:var(--ink)}
-.starter-items button:hover{border-color:var(--pink);color:var(--ink);background:var(--pink-soft)}
-.starter-items button.added{border-style:solid;border-color:var(--sage);background:var(--sage-soft);color:var(--ink);cursor:default}
 
 /* Share */
 .share-box{background:linear-gradient(160deg,var(--teal-soft),var(--pink-soft));border:2px solid var(--teal);border-radius:17px;padding:16px}
@@ -265,7 +252,7 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* Signup-first fix (Dec 15, 2026): approved signup is the first screen,
-   matching the sample Mike approved; hero/paste/steps move below it. */
+   matching the sample Mike approved; hero/steps move below it. */
 .hero{padding:16px 22px 14px}
 #create{margin-top:16px}
 @media(min-width:860px){.signup-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:26px}}
@@ -277,23 +264,22 @@ body.printing .print-sheet{display:block;background:#fff;color:#111;padding:28px
    signup page — brand + signup card. Everything else stays in the DOM
    so every ID/function keeps working, but is hidden: paste-a-product,
    guest steps, benefits hero, consult/store cards, footer, demo and
-   open-a-share-link. Registry tools (list/add/share/paste/bottom bar)
+   open-a-share-link. Registry tools (list/add/share/bottom bar)
    appear only once a registry is actually open (after signup, a shared
    #r= link, or a product-page add); the signup card then hides, like
    moving to the next page. Steps/benefits/footer/consult/store never
    show. Saved registries + paste-a-share-link reveal only via Sign in. */
-body:not(.registry-open) #pasteBox,
 body:not(.registry-open) .grid,
 body:not(.registry-open) .bottombar{display:none!important}
 .steps,.hero-info,footer{display:none!important}
-.side>.card:not(#shareCard):not(#checklistCard){display:none!important}
+.side>.card:not(#shareCard){display:none!important}
 body.registry-open:not(.show-signup) #create{display:none!important}
 body:not(.show-saved) #savedBlock{display:none!important}
 body:not(.show-saved) #create>label[for="openLinkInput"],
 body:not(.show-saved) #create .open-link-row,
 body:not(.show-saved) #create>.hint{display:none!important}
 #create .form-actions{display:none!important}
-body.show-signup #pasteBox,body.show-signup .grid,body.show-signup .bottombar,body.show-signup #incoming{display:none!important}
+body.show-signup .grid,body.show-signup .bottombar,body.show-signup #incoming{display:none!important}
 
 /* Sign-in page v3 (Dec 15, 2026): approved sample — Welcome back intro
    + email/password card. Toggles with signup inside #create; only one
@@ -314,7 +300,7 @@ body.show-signin .signup-intro,body.show-signin #createForm{display:none!importa
 @media(max-width:760px){.signin-intro h2{font-size:29px}}
 
 /* My Registry list v4 (Dec 15, 2026): approved sample v3 layout —
-   gifts on the LEFT with big 132px pictures, checklist on the RIGHT.
+   gifts on the LEFT with big 132px pictures, share card on the RIGHT.
    Signup/sign-in/share/product flows untouched; only the open-registry
    list page changes. */
 body.registry-open .wrap{max-width:1180px}
@@ -339,16 +325,10 @@ body.registry-open .wrap{max-width:1180px}
   .item-name{font-size:17px}
   .item-top{gap:12px}
 }
-#checklistCard{border:2px solid var(--sage);background:linear-gradient(160deg,var(--sage-soft),#fff 55%)}
-#checklistCard h2{font-size:24px}
-#starter{max-height:560px;overflow:auto;padding-right:4px}
-.starter-group h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.starter-count{font-size:12.5px;font-weight:900;color:var(--muted);white-space:nowrap}
-.starter-items{display:grid;gap:7px}
-.starter-items button{width:100%;text-align:left;justify-content:flex-start;border-radius:14px}
-.checklist-foot{margin-top:16px;display:grid;gap:10px}
-.checklist-foot .btn{width:100%}
-.checklist-note{background:var(--teal-soft);border-radius:14px;padding:12px 14px;font-weight:800;font-size:14px}
+/* v7: Share with family & friends is the top right-rail card. */
+.share-foot{margin-top:16px;display:grid;gap:10px}
+.share-foot .btn{width:100%}
+.share-note{background:var(--teal-soft);border-radius:14px;padding:12px 14px;font-weight:800;font-size:14px}
 
 /* Find a Registry v5 (Dec 15, 2026): approved sample layout — nav in
    the brand header, Find intro + search card toggling with signup /
@@ -359,8 +339,8 @@ body.registry-open .wrap{max-width:1180px}
 .registry-nav a,.registry-nav button{display:inline-flex;align-items:center;min-height:42px;padding:8px 15px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:900;font-size:14px;text-decoration:none;cursor:pointer}
 .registry-nav a:hover,.registry-nav button:hover{border-color:var(--pink);background:var(--pink-soft)}
 .registry-nav .nav-active{background:var(--pink);border-color:var(--pink)}
-body.show-signin #pasteBox,body.show-signin .grid,body.show-signin .bottombar,body.show-signin #incoming,
-body.show-find #pasteBox,body.show-find .grid,body.show-find .bottombar,body.show-find #incoming{display:none!important}
+body.show-signin .grid,body.show-signin .bottombar,body.show-signin #incoming,
+body.show-find .grid,body.show-find .bottombar,body.show-find #incoming{display:none!important}
 body.show-signin #create,body.show-find #create{display:block!important}
 body:not(.show-find) .find-intro,body:not(.show-find) #findForm{display:none!important}
 body.show-find .signup-intro,body.show-find .signin-intro,body.show-find #createForm,body.show-find #signinForm{display:none!important}
@@ -377,7 +357,7 @@ body.show-find .signup-intro,body.show-find .signin-intro,body.show-find #create
    banner, create/book buttons. Toggles like signup/sign-in/find;
    direct link registry.mystrollers.com/#how */
 body:not(.show-how) #howPage{display:none!important}
-body.show-how #create,body.show-how #pasteBox,body.show-how .grid,body.show-how .bottombar,body.show-how #incoming{display:none!important}
+body.show-how #create,body.show-how .grid,body.show-how .bottombar,body.show-how #incoming{display:none!important}
 body.show-how .wrap{max-width:1180px}
 .how-page{margin-top:16px;text-align:center;position:relative}
 .how-page h2:focus{outline:none}
@@ -443,7 +423,6 @@ body.show-how .wrap{max-width:1180px}
       <button type="button" id="navCreate">Create Registry</button>
       <button type="button" id="navFind">Find a Registry</button>
       <button type="button" id="navHow">How It Works</button>
-      <button type="button" id="navChecklist">Checklist</button>
       <a href="https://calendar.app.google/F56jQR37LPjN9wLz9" target="_blank" rel="noopener">Book a Consult</a>
       <button type="button" id="navSignIn">Sign In</button>
     </nav>
@@ -589,30 +568,6 @@ body.show-how .wrap{max-width:1180px}
     <p class="how-address">Baby Central &nbsp;•&nbsp; 2436 McDonald Ave, Brooklyn &nbsp;•&nbsp; 718-372-2229</p>
   </section>
 
-  <!-- ADD BY PASTING A PRODUCT LINK — always works, even when the
-       product info doesn't make it through the link from mystrollers.com -->
-  <section class="card pastebox" id="pasteBox" style="margin-top:16px">
-    <h2>➕ Add a product from mystrollers.com</h2>
-    <p class="sub" style="margin-bottom:4px">Coming from a product page? If your item didn't pop up at the very top of this page automatically, paste its link here — we'll fill in the name for you. Takes five seconds.</p>
-    <form id="pasteForm">
-      <label for="pasteLink">Product link</label>
-      <input type="text" id="pasteLink" inputmode="url" autocomplete="off" placeholder="Paste the link, e.g. https://www.mystrollers.com/doona-canopy-with-shoulder-pads-only.html">
-      <div id="pasteNameWrap" style="display:none">
-        <label for="pasteName">Item name (edit it if you like)</label>
-        <input type="text" id="pasteName" autocomplete="off">
-      </div>
-      <div id="pasteParentsWrap" style="display:none">
-        <label for="pasteParents">Your name(s) — that's all we need to start your registry</label>
-        <input type="text" id="pasteParents" placeholder="e.g. Sarah &amp; David Cohen" autocomplete="name">
-      </div>
-      <div class="error" id="pasteError"></div>
-      <div class="success" id="pasteSuccess"></div>
-      <div class="form-actions">
-        <button class="btn btn-orange" type="submit" id="pasteSubmit">➕ Add to my registry</button>
-      </div>
-      <p class="hint">Tip: on the product page, copy the link from your browser's address bar (or tap Share → Copy), then paste it here.</p>
-    </form>
-  </section>
 
   <!-- GUEST STEPS -->
   <section class="steps" aria-label="How buying a gift works">
@@ -712,15 +667,13 @@ body.show-how .wrap{max-width:1180px}
       <!-- ADD ITEM (parent) -->
       <section class="card" id="addCard" style="display:none">
         <h2 id="addTitle">➕ Add items to this registry</h2>
-        <p class="sub">Fastest way: paste a mystrollers.com product link in the <a href="#pasteBox">blue box near the top of this page</a> and the name fills itself in. Or add anything by hand below — handy for in-store-only items.</p>
+        <p class="sub">Paste a mystrollers.com product link and the name fills itself in — or just type the item name by hand, handy for in-store-only items.</p>
         <form id="addForm">
+          <label for="itemLink">Product link (optional)</label>
+          <input type="url" id="itemLink" inputmode="url" autocomplete="off" placeholder="Paste a mystrollers.com product link — the name fills in below">
           <label for="itemName">Item name *</label>
           <input type="text" id="itemName" placeholder="e.g. UPPAbaby Vista V3 Stroller" required>
           <div class="row3">
-            <div>
-              <label for="itemLink">Product link</label>
-              <input type="url" id="itemLink" placeholder="https://www.mystrollers.com/…">
-            </div>
             <div>
               <label for="itemPrice">Price ($)</label>
               <input type="number" id="itemPrice" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
@@ -754,18 +707,7 @@ body.show-how .wrap{max-width:1180px}
     </main>
 
     <aside class="side">
-      <!-- CHECKLIST (right rail, parent view) -->
-      <section class="card" id="checklistCard" style="display:none">
-        <h2>🧺 Checklist</h2>
-        <p class="sub">The essentials most Brooklyn parents register for — one tap to add. Fill in brand, price and link later with Edit.</p>
-        <div id="starter"></div>
-        <div class="checklist-foot">
-          <a class="btn btn-teal" href="https://calendar.app.google/F56jQR37LPjN9wLz9" target="_blank" rel="noopener">📅 Book free consult</a>
-          <div class="checklist-note">🚚 Baby gear delivered &amp; assembled FREE<br><span style="color:var(--muted)">Furniture delivery &amp; assembly $149</span></div>
-        </div>
-      </section>
-
-      <!-- SHARE -->
+      <!-- SHARE (top of right rail) -->
       <section class="card" id="shareCard" style="display:none">
         <div class="share-box">
           <h3>🔗 Share with family &amp; friends</h3>
@@ -783,6 +725,10 @@ body.show-how .wrap{max-width:1180px}
           <div class="success" id="shareTextFallback">Opening Messages… If it doesn't open, your message is copied — open Messages and paste it in.</div>
           <button class="btn btn-ghost btn-small" id="copyMessage" type="button" style="margin-top:10px;width:100%">📝 Copy a ready-to-send message</button>
           <div class="success" id="messageCopied">Message copied — paste it anywhere.</div>
+        </div>
+        <div class="share-foot">
+          <a class="btn btn-teal" href="https://calendar.app.google/F56jQR37LPjN9wLz9" target="_blank" rel="noopener">📅 Book free consult</a>
+          <div class="share-note">🚚 Baby gear delivered &amp; assembled FREE<br><span style="color:var(--muted)">Furniture delivery &amp; assembly $149</span></div>
         </div>
 
         <h3 style="margin-top:18px;font-size:18px">How sharing works</h3>
@@ -854,13 +800,6 @@ var LS_ACTIVE = "babyCentralActiveRegistry.v1";
 var LS_PROFILE = "babyCentralRegistryProfile.v1";
 var LS_REMEMBER = "babyCentralRegistryRemember.v1";
 
-var STARTER = [
-  {group:"🚼 Gear", items:["Stroller","Infant car seat","Car seat base","Baby carrier / wrap","Diaper bag","Stroller organizer"]},
-  {group:"🛏️ Nursery", items:["Crib","Crib mattress","Dresser / changer","Glider chair","Bassinet","Crib sheets (2-pack)","Swaddles"]},
-  {group:"🍼 Feeding", items:["Bottles set","Breast pump","Nursing pillow","High chair","Bibs","Burp cloths"]},
-  {group:"🛁 Bath & care", items:["Baby bathtub","Hooded towels","Diapers (newborn)","Wipes","Diaper pail","Thermometer & care kit"]},
-  {group:"👶 Clothing & play", items:["Onesies (0–3 mo)","Sleepers / footies","Hats & socks","Play mat / activity gym","Bouncer or swing","Board books"]}
-];
 var EMOJI_RULES = [
   [/stroller|buggy/i,"🚼"],[/car seat|booster/i,"🚗"],[/crib|bassinet|mattress/i,"🛏️"],
   [/glider|chair|rocker/i,"🪑"],[/dresser|changer|bookcase/i,"🗄️"],[/bottle|pump|nursing|bib|burp/i,"🍼"],
@@ -1028,25 +967,15 @@ function render(){
   $("newRegistryBtn").style.display = has?"inline-flex":"none";
   var parentMode = state.mode==="parent";
   $("addCard").style.display = (has && parentMode)?"block":"none";
-  $("checklistCard").style.display = (has && parentMode)?"block":"none";
   $("regAddBtn").style.display = parentMode?"inline-flex":"none";
   $("thanksCard").style.display = (has && parentMode)?"block":"none";
   $("guestNameBlock").style.display = (has && !parentMode)?"block":"none";
   $("modeParent").classList.toggle("active", parentMode);
   $("modeGuest").classList.toggle("active", !parentMode);
   $("saveShared").style.display = (has && state.fromSharedLink)?"block":"none";
-  // Paste-a-product box: for parents (and would-be parents), not guests
-  // shopping someone else's shared list.
-  var showPaste = !has || parentMode;
-  $("pasteBox").style.display = showPaste ? "block" : "none";
-  var needsRegistry = !has || r.demo;
-  $("pasteParentsWrap").style.display = needsRegistry ? "block" : "none";
-  $("pasteSubmit").textContent = needsRegistry
-    ? "🎉 Create my registry & add this item"
-    : "➕ Add to " + r.parents + "'s registry";
   if(has && !r.demo && parentMode){
-    $("heroCreate").textContent = "➕ Add a product";
-    $("heroCreate").setAttribute("href", "#pasteBox");
+    $("heroCreate").textContent = "➕ Add a Gift";
+    $("heroCreate").setAttribute("href", "#addCard");
   } else {
     $("heroCreate").textContent = "✏️ Create my registry";
     $("heroCreate").setAttribute("href", "#create");
@@ -1082,7 +1011,6 @@ function render(){
     " Excludes sale/floor-sample items, gift cards, and furniture delivery &amp; assembly ($149 — baby gear delivery &amp; assembly is free).";
 
   renderItems();
-  renderStarter();
   renderThanks();
   updateShareLinks();
 }
@@ -1098,7 +1026,7 @@ function renderItems(){
       (noItemsAtAll?"Your registry is empty":"Nothing matches")+"</h3><p>"+
       (noItemsAtAll
         ? (state.mode==="parent"
-            ? "Add items with the form below, tap the checklist, or use “Add to Registry” on any mystrollers.com product page."
+            ? "Add items with the form below, or use “Add to Registry” on any mystrollers.com product page."
             : "The parents haven't added gifts yet — check back soon, or call us at 718-372-2229.")
         : "Try a different search or filter.")+"</p>"+
       (noItemsAtAll && state.mode==="parent" ? '<a class="btn btn-orange" href="#addCard">➕ Add your first item</a>' : "");
@@ -1136,21 +1064,6 @@ function renderItems(){
       '<div class="tags">'+tags+'</div></div>'+
       '<div class="item-price">'+(price?money(price*qty):"—")+(qty>1&&price?"<small>"+money(price)+" × "+qty+"</small>":"")+'</div></div>'+
       '<div class="item-actions">'+actions+'</div></li>';
-  }).join("");
-}
-
-function renderStarter(){
-  if(!state.registry) return;
-  var have = {};
-  state.registry.items.forEach(function(it){ have[it.name.toLowerCase()]=true; });
-  $("starter").innerHTML = STARTER.map(function(g){
-    var addedCount = g.items.filter(function(name){ return !!have[name.toLowerCase()]; }).length;
-    return '<div class="starter-group"><h3>'+esc(g.group)+'<span class="starter-count">'+addedCount+' of '+g.items.length+' added</span></h3><div class="starter-items">' +
-      g.items.map(function(name){
-        var added = !!have[name.toLowerCase()];
-        return '<button type="button" data-starter="'+esc(name)+'" class="'+(added?"added":"")+'" '+(added?"disabled":"")+">"+
-               (added?"✅ ":"➕ ")+esc(name)+"</button>";
-      }).join("")+"</div></div>";
   }).join("");
 }
 
@@ -1617,18 +1530,6 @@ $("navFind").addEventListener("click", function(){ showFind(); });
 $("navHow").addEventListener("click", function(){ showHow(); });
 $("howCreate").addEventListener("click", function(){ showSignup(); });
 $("navSignIn").addEventListener("click", function(){ showSignin(); });
-$("navChecklist").addEventListener("click", function(){
-  document.body.classList.remove("show-how");
-  var card = $("checklistCard");
-  if(document.body.classList.contains("registry-open") && card.style.display !== "none"){
-    card.scrollIntoView({behavior:"smooth"});
-  } else if(document.body.classList.contains("registry-open")){
-    state.mode = "parent"; render();
-    card.scrollIntoView({behavior:"smooth"});
-  } else {
-    showSignup();
-  }
-});
 $("signupFind").addEventListener("click", function(e){ e.preventDefault(); showFind(); });
 $("findCreate").addEventListener("click", function(e){ e.preventDefault(); showSignup(); });
 $("signupSignIn").addEventListener("click", function(e){
@@ -1800,7 +1701,7 @@ $("items").addEventListener("click", function(e){
     if(state.mode==="guest") showUpdatedLink();
   } else if(act==="edit"){
     state.editingId = it.id;
-    $("itemName").value = it.name; $("itemLink").value = it.link||"";
+    $("itemName").value = it.name; delete $("itemName").dataset.autofilled; $("itemLink").value = it.link||"";
     $("itemPrice").value = it.price||""; $("itemQty").value = it.qty||1;
     $("itemMust").checked = !!it.must; $("itemGroup").checked = !!it.group;
     $("addBtn").textContent = "💾 Save changes";
@@ -1822,7 +1723,7 @@ $("items").addEventListener("click", function(e){
 /* ---------- Add / edit form ---------- */
 function resetAddForm(){
   state.editingId = null;
-  $("addForm").reset(); $("itemQty").value = 1;
+  $("addForm").reset(); $("itemQty").value = 1; delete $("itemName").dataset.autofilled;
   $("addBtn").textContent = "➕ Add to registry";
   $("addTitle").textContent = "➕ Add items to this registry";
   $("cancelEdit").style.display = "none";
@@ -1856,67 +1757,17 @@ $("addForm").addEventListener("submit", function(e){
   }
 });
 
-/* ---------- Starter checklist ---------- */
-$("starter").addEventListener("click", function(e){
-  var b = e.target.closest("button[data-starter]"); if(!b || b.disabled || !state.registry) return;
-  addItem({name:b.dataset.starter});
-  flashAddSuccess("✅ Added “" + b.dataset.starter + "”. Tap Edit on it to add brand, price and link.");
-});
-
-/* ---------- Paste a product link (the always-works add) ---------- */
-$("pasteName").addEventListener("input", function(){ this.dataset.touched = "1"; });
-$("pasteLink").addEventListener("input", function(){
+/* ---------- Product link auto-fill (inside the one Add a Gift form) ---------- */
+$("itemName").addEventListener("input", function(){ delete this.dataset.autofilled; });
+$("itemLink").addEventListener("input", function(){
   var link = safeLink(this.value);
   var name = link ? nameFromProductUrl(link) : "";
-  $("pasteNameWrap").style.display = name ? "block" : "none";
-  if(name && !$("pasteName").dataset.touched) $("pasteName").value = name;
-  $("pasteError").classList.remove("show");
-});
-$("pasteForm").addEventListener("submit", function(e){
-  e.preventDefault();
-  var err = $("pasteError"), ok = $("pasteSuccess");
-  err.classList.remove("show"); ok.classList.remove("show");
-  var raw = $("pasteLink").value.trim();
-  var link = safeLink(raw);
-  var name = ($("pasteName").value || "").trim() || (link ? nameFromProductUrl(link) : "");
-  if(!raw || !link || !name){
-    err.textContent = "Paste the full product link from mystrollers.com — it looks like https://www.mystrollers.com/product-name.html";
-    err.classList.add("show");
-    $("pasteLink").focus();
-    return;
+  var nameInput = $("itemName");
+  if(name && (!nameInput.value.trim() || nameInput.dataset.autofilled)){
+    nameInput.value = name;
+    nameInput.dataset.autofilled = "1";
   }
-  if(!state.registry || state.registry.demo){
-    var parents = $("pasteParents").value.trim();
-    if(!parents){
-      err.textContent = "Add your name(s) so we can start your registry with this item on it.";
-      err.classList.add("show");
-      $("pasteParents").focus();
-      return;
-    }
-    setRegistry({id:uid(), parents:parents, due:"", baby:"", demo:false, items:[]}, {mode:"parent"});
-  }
-  if(state.fromSharedLink){
-    // Adding to a shared-link list makes it yours: save a copy here.
-    state.fromSharedLink = false;
-    state.registry.id = uid();
-    state.mode = "parent";
-  }
-  var dup = findDuplicate({name:name, link:link});
-  if(dup){
-    ok.textContent = "✅ “" + name + "” is already on " + state.registry.parents +
-      "'s registry, so we didn't add it twice. Need more than one? Bump the quantity with Edit on the item below.";
-    ok.classList.add("show");
-  } else {
-    addItem({name:name, link:link});
-    ok.textContent = "✅ Added “" + name + "” to " + state.registry.parents +
-      "'s registry! Paste another product link to keep going, or share your list with family below.";
-    ok.classList.add("show");
-  }
-  $("pasteLink").value = "";
-  $("pasteName").value = "";
-  delete $("pasteName").dataset.touched;
-  $("pasteNameWrap").style.display = "none";
-  render();
+  $("addError").classList.remove("show");
 });
 
 /* ---------- Paste a family's share link (guest fallback) ---------- */
@@ -1972,8 +1823,8 @@ $("saveShared").addEventListener("click", function(){
 });
 $("bottomAdd").addEventListener("click", function(){
   state.mode = "parent"; render();
-  $("pasteBox").scrollIntoView({behavior:"smooth"});
-  setTimeout(function(){ $("pasteLink").focus({preventScroll:true}); }, 450);
+  $("addCard").scrollIntoView({behavior:"smooth"});
+  setTimeout(function(){ $("itemLink").focus({preventScroll:true}); }, 450);
 });
 $("bottomShare").addEventListener("click", function(){
   $("shareCard").scrollIntoView({behavior:"smooth"});
