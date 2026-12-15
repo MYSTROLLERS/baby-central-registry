@@ -292,6 +292,10 @@ body.show-signup .grid,body.show-signup .bottombar,body.show-signup #incoming{di
    in signup-only v2. Saved registries + paste-a-share-link still
    reveal via the small links under the sign-in card (show-saved). */
 body:not(.show-signin) .signin-intro,body:not(.show-signin) #signinForm{display:none!important}
+body:not(.show-reset) #resetForm{display:none!important}
+body.show-reset .signup-intro,body.show-reset .signin-intro,body.show-reset .find-intro,body.show-reset #createForm,body.show-reset #signinForm,body.show-reset #findForm{display:none!important}
+body.show-reset .grid,body.show-reset .bottombar,body.show-reset #incoming{display:none!important}
+body.show-reset #create{display:block!important}
 body.show-signin .signup-intro,body.show-signin #createForm{display:none!important}
 .signin-intro h2{font-size:34px;line-height:1.08;margin:4px 0 10px}
 .signin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
@@ -1008,6 +1012,18 @@ body.guest-view .guest-gc{display:block}
           <p class="signup-signin">New to Baby Central? <a href="#create" id="signinCreate">Create my registry</a></p>
           <p class="signin-guest"><a href="#find" id="signinGuest">Opening a family's registry? Find it or paste their share link</a></p>
           <p class="hint" id="signinHint">Sign-in works on the device where you signed up for now — your details are never included in your share link.</p>
+        </form>
+
+        <form id="resetForm" class="signup-form" novalidate>
+          <h3>Set a new password</h3>
+          <p class="sub">Choose a new password for your registry account.</p>
+          <label for="resetPassword">New password</label>
+          <input type="password" id="resetPassword" placeholder="8+ characters" autocomplete="new-password" minlength="8" required>
+          <label for="resetPassword2">Confirm new password</label>
+          <input type="password" id="resetPassword2" placeholder="Repeat password" autocomplete="new-password" minlength="8" required>
+          <div class="error" id="resetError"></div>
+          <button class="btn signup-submit" type="submit" id="resetBtn">Save New Password</button>
+          <p class="hint">After saving, we’ll open your registry.</p>
         </form>
 
         <form id="findForm" class="signup-form" novalidate>
@@ -2221,6 +2237,50 @@ function flashAddSuccess(msg){
   setTimeout(function(){ el.classList.remove("show"); }, 6000);
 }
 
+
+var LS_PENDING_SIGNUP="bc-registry-pending-signup";
+function pendingSignupDetails(user){
+  var m=(user&&user.user_metadata)||{};
+  var local=null; try{local=JSON.parse(localStorage.getItem(LS_PENDING_SIGNUP)||"null");}catch(e){}
+  if(local && user && String(local.email||"").toLowerCase()!==String(user.email||"").toLowerCase()) local=null;
+  var d={first:m.first_name||(local&&local.first)||"",partner:m.partner_first_name||(local&&local.partner)||"",
+    last:m.last_name||(local&&local.last)||"",due:m.due_date||(local&&local.due)||"",
+    phone:m.phone||(local&&local.phone)||"",tips:!!(m.email_tips||(local&&local.tips))};
+  return (d.first&&d.last&&d.due)?d:null;
+}
+async function openOrCreateBackendRegistry(user){
+  var q=await sb.from("registries").select("*").eq("owner_id",user.id).order("created_at",{ascending:true}).limit(1).maybeSingle();
+  if(q.error) throw q.error;
+  var row=q.data;
+  if(!row){
+    var d=pendingSignupDetails(user);
+    if(!d) return null;
+    await sb.from("profiles").upsert({id:user.id,first_name:d.first,partner_first_name:d.partner,last_name:d.last,phone:d.phone,email_tips:d.tips});
+    var parents=d.partner?d.first+" & "+d.partner+" "+d.last:d.first+" "+d.last;
+    var ins=await sb.from("registries").insert({owner_id:user.id,parents:parents,first_name:d.first,partner_first_name:d.partner,last_name:d.last,due_date:d.due,items:[]}).select().single();
+    if(ins.error) throw ins.error;
+    row=ins.data;
+  }
+  try{localStorage.removeItem(LS_PENDING_SIGNUP);}catch(e){}
+  document.body.classList.remove("show-reset","show-signin","show-signup","show-find","show-how");
+  setRegistry(rowToRegistry(row),{mode:"parent"});
+  if(state.pendingProduct&&state.incomingAuto&&state.incomingStatus==="pending") addPendingProduct();
+  $("registryCard").scrollIntoView({behavior:"smooth"});
+  return row;
+}
+function showReset(){
+  document.body.classList.remove("show-signup","show-signin","show-find","show-how","show-saved");
+  document.body.classList.add("show-reset");
+  render(); refreshIncoming();
+  $("create").scrollIntoView({behavior:"smooth"});
+  $("resetPassword").focus();
+}
+function authHashType(){
+  var h=window.location.hash||"", q=window.location.search||"";
+  var m=(h+"&"+q).match(/[#?&]type=([^&]+)/);
+  return m?decodeURIComponent(m[1]):"";
+}
+
 /* ---------- Create / open / demo ---------- */
 $("createForm").addEventListener("submit", async function(e){
   e.preventDefault();
@@ -2244,8 +2304,18 @@ $("createForm").addEventListener("submit", async function(e){
   if(backendOn()){
     try{
       $("createBtn").disabled = true;
+      var existing=await sb.auth.getSession();
+      if(existing.data.session && String(existing.data.session.user.email||"").toLowerCase()===email.toLowerCase()){
+        await sb.auth.updateUser({data:{first_name:first,partner_first_name:partner,last_name:last,due_date:due,phone:phone,email_tips:$("signupTips").checked}});
+        try{localStorage.setItem(LS_PENDING_SIGNUP,JSON.stringify({email:email,first:first,partner:partner,last:last,due:due,phone:phone,tips:$("signupTips").checked}));}catch(e0){}
+        $("signupPassword").value="";
+        await openOrCreateBackendRegistry(existing.data.session.user);
+        return;
+      }
+      try{localStorage.setItem(LS_PENDING_SIGNUP,JSON.stringify({email:email,first:first,partner:partner,last:last,due:due,phone:phone,tips:$("signupTips").checked}));}catch(e0){}
       var su = await sb.auth.signUp({email:email, password:password,
-        options:{emailRedirectTo:"https://registry.mystrollers.com/"}});
+        options:{emailRedirectTo:"https://registry.mystrollers.com/",
+          data:{first_name:first,partner_first_name:partner,last_name:last,due_date:due,phone:phone,email_tips:$("signupTips").checked}}});
       if(su.error) throw su.error;
       if(!su.data.session){
         return fail("Almost done — check your email and tap the confirmation link, then sign in here.", "signupEmail");
@@ -2305,7 +2375,7 @@ function showSignin(){
   document.body.classList.remove("show-signup");
   document.body.classList.remove("show-find");
   document.body.classList.remove("show-how");
-  document.body.classList.remove("show-saved");
+  document.body.classList.remove("show-saved","show-reset");
   document.body.classList.add("show-signin");
   var remembered = "";
   try{ remembered = localStorage.getItem(LS_REMEMBER) || ""; }catch(e){}
@@ -2321,7 +2391,7 @@ function showSignup(){
   document.body.classList.remove("show-signin");
   document.body.classList.remove("show-find");
   document.body.classList.remove("show-how");
-  document.body.classList.remove("show-saved");
+  document.body.classList.remove("show-saved","show-reset");
   $("create").scrollIntoView({behavior:"smooth"});
   $("firstName").focus();
 }
@@ -2406,15 +2476,15 @@ $("signinForm").addEventListener("submit", async function(e){
       $("signinBtn").disabled = true;
       var si = await sb.auth.signInWithPassword({email:email, password:password});
       if(si.error) throw si.error;
-      var q = await sb.from("registries").select("*").eq("owner_id", si.data.user.id)
-        .order("created_at",{ascending:true}).limit(1).maybeSingle();
-      if(q.error) throw q.error;
-      if(!q.data) return fail("No registry on this account yet — create your registry first.", "signinEmail");
+      var opened = await openOrCreateBackendRegistry(si.data.user);
+      if(!opened){
+        $("signupEmail").value=email;
+        showSignup();
+        var ce=$("createError"); ce.textContent="Your account is confirmed. Finish these details to create your registry."; ce.classList.add("show");
+        return;
+      }
       err.classList.remove("show");
       $("signinPassword").value = "";
-      setRegistry(rowToRegistry(q.data), {mode:"parent"});
-      if(state.pendingProduct && state.incomingAuto && state.incomingStatus==="pending") addPendingProduct();
-      $("registryCard").scrollIntoView({behavior:"smooth"});
       return;
     }catch(e4){
       return fail(e4.message || "Sign-in didn't work. Check your email and password.", "signinPassword");
@@ -2454,6 +2524,26 @@ $("signinForm").addEventListener("submit", async function(e){
   $("registryCard").scrollIntoView({behavior:"smooth"});
 });
 
+
+
+$("resetForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var p1=$("resetPassword").value,p2=$("resetPassword2").value,err=$("resetError");
+  function fail(m,id){err.textContent=m;err.classList.add("show");if(id)$(id).focus();}
+  if(p1.length<8) return fail("Please create a password with at least 8 characters.","resetPassword");
+  if(p1!==p2) return fail("Passwords don't match. Please try again.","resetPassword2");
+  if(!backendOn()) return fail("Password reset isn't available right now.");
+  try{
+    $("resetBtn").disabled=true;
+    var up=await sb.auth.updateUser({password:p1});
+    if(up.error) throw up.error;
+    $("resetPassword").value="";$("resetPassword2").value="";
+    history.replaceState(null,"",window.location.pathname);
+    var opened=await openOrCreateBackendRegistry(up.data.user);
+    if(!opened){showSignup();var ce=$("createError");ce.textContent="Password saved. Finish these details to create your registry.";ce.classList.add("show");}
+  }catch(e5){return fail(e5.message||"We couldn't save that password. Request a new reset link and try again.","resetPassword");}
+  finally{$("resetBtn").disabled=false;}
+});
 
 /* ---------- Find a Registry (name search: local saved only) ---------- */
 function findNorm(s){
@@ -2918,6 +3008,13 @@ $("printBtn").addEventListener("click", function(){
       the create/open card. */
 function boot(){
   refreshBackendHints();
+  var authType=authHashType();
+  if(backendOn() && authType==="recovery"){ showReset(); return; }
+  if(backendOn() && (authType==="signup" || authType==="magiclink")){
+    sb.auth.getSession().then(async function(r){
+      if(r.data.session){ history.replaceState(null,"",window.location.pathname); await openOrCreateBackendRegistry(r.data.session.user); }
+    }).catch(function(){});
+  }
   var bootShort = shortCodeFromString(window.location.pathname) ||
                   shortCodeFromString(window.location.hash);
   if(bootShort){ openShortCodeOrExplain(bootShort); return; }
@@ -3010,6 +3107,7 @@ window.addEventListener("hashchange", function(){
   try{ lastSeenUrl = window.location.href; }catch(e){}
   var h = "";
   try{ h = window.location.hash || ""; }catch(e){}
+  if(authHashType()==="recovery"){ showReset(); return; }
   if(h === "#find"){ showFind(); return; }
   if(h === "#how"){ showHow(); return; }
   if(h === "#signin"){ showSignin(); return; }
