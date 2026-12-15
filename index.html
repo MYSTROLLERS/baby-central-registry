@@ -119,6 +119,11 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(169,214,211,.65);
 .check{display:inline-flex;align-items:center;gap:8px;background:var(--sage-soft);border:2px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:900;font-size:14px;cursor:pointer;min-height:44px}
 .check input{width:20px;height:20px;accent-color:#849D7B}
 .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.add-preview{display:none;gap:14px;align-items:center;margin-top:14px;background:#fff;border:2px solid #F3B7CD;border-radius:16px;padding:12px}
+.add-preview.show{display:flex}
+.add-preview img{width:84px;height:84px;object-fit:contain;border-radius:12px;background:var(--pink-soft);flex:0 0 auto}
+.add-preview .ap-name{font-weight:900;line-height:1.25}
+.add-preview .ap-price{color:var(--muted);font-weight:800;margin-top:4px}
 .hint{font-size:13px;color:var(--muted);margin-top:8px}
 .error{display:none;background:var(--pink-soft);color:var(--ink);border-radius:12px;padding:11px 14px;font-weight:800;margin-top:12px}
 .error.show{display:block}
@@ -383,6 +388,64 @@ body.show-how .wrap{max-width:1180px}
 .how-address{color:var(--muted);font-weight:800;margin:0}
 @media(max-width:900px){.how-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.how-grid{grid-template-columns:1fr}.how-ctas .btn{width:100%}}
+
+/* More pink on the registry list page v8 (Dec 15, 2026): Mike asked
+   for more pink on the list page only. Every rule is scoped to the
+   open-registry view (registry / add / thanks / share cards and the
+   header while a registry is open), so signup, sign-in, Find and
+   How It Works keep their approved look. No IDs, copy or JS changed. */
+body.registry-open:not(.show-signup):not(.show-signin):not(.show-find):not(.show-how) .hero{
+  background:linear-gradient(160deg,#FBDCE8,#FFF3F8 72%);border-color:var(--pink)}
+body.registry-open:not(.show-signup):not(.show-signin):not(.show-find):not(.show-how) .hero:before{
+  background:linear-gradient(90deg,var(--pink) 0 72%,#E58FB2 72% 100%)}
+#registryCard,#addCard,#thanksCard,#shareCard{
+  border:2px solid var(--pink);
+  background:linear-gradient(180deg,#FFF7FA,#fff 240px)}
+#registryCard .reg-eyebrow{color:#C65D86}
+#registryCard .mode{background:var(--pink-soft)}
+#registryCard .mode button{color:#9C4A6E}
+#registryCard .mode button.active{background:#DC7FA3;color:#fff;box-shadow:0 4px 12px rgba(220,127,163,.5)}
+#regShareBtn{background:#DC7FA3;color:#fff;box-shadow:0 6px 16px rgba(220,127,163,.55)}
+#regShareBtn:hover{background:#C65D86}
+#regAddBtn{background:var(--pink);color:var(--ink)}
+#regAddBtn:hover{background:#F3B7CD}
+#printBtn{background:var(--pink-soft);color:#9C4A6E}
+#registryCard .progress{background:var(--pink-soft);border:2px solid var(--pink)}
+#registryCard .progress>div{background:repeating-linear-gradient(45deg,#F2A9C4 0 14px,#DC7FA3 14px 28px)}
+#registryCard .total{background:var(--pink-soft);border:2px solid #F9D3E1}
+#registryCard .total.done{background:var(--pink);border-color:#E58FB2}
+#registryCard .completion{background:var(--pink-soft);border:2px solid var(--pink)}
+#registryCard .my-gifts-head{border-bottom:3px solid var(--pink);padding-bottom:8px}
+#registryCard #search{border-color:var(--pink);background:#FFF9FB}
+#registryCard #search:focus{outline:3px solid rgba(247,200,216,.8);border-color:#E58FB2}
+#registryCard .filters button{border-color:#F3B7CD}
+#registryCard .filters button:hover{background:var(--pink-soft)}
+#registryCard .filters button.active{background:#DC7FA3;border-color:#DC7FA3;color:#fff}
+#registryCard .item{border-color:#F3B7CD;background:linear-gradient(180deg,#fff,#FFF7FA);
+  box-shadow:0 6px 18px rgba(220,127,163,.14)}
+#registryCard .item.purchased{background:var(--pink-soft);border-color:#E58FB2}
+#registryCard .item-photo{border-color:var(--pink)}
+#registryCard .item-emoji{background:var(--pink-soft);border:2px solid #F9D3E1}
+#registryCard .item.purchased .item-emoji{background:#fff}
+#registryCard .item-price{background:#F9D3E1}
+#registryCard .tag.need{background:var(--pink-soft)}
+#registryCard .tag.must{background:var(--pink)}
+#registryCard .btn-buy{background:#DC7FA3;color:#fff}
+#registryCard .btn-buy:hover{background:#C65D86}
+#registryCard .btn-mark{background:var(--pink);color:var(--ink)}
+#registryCard .btn-mark:hover{background:#F3B7CD}
+#registryCard .btn-undo{background:#fff;border-color:#E58FB2;color:#9C4A6E}
+#registryCard .empty{border:2px dashed var(--pink);border-radius:17px;background:#FFF9FB}
+#addCard .check{background:var(--pink-soft);border-color:#F3B7CD}
+#addCard .check input{accent-color:#DC7FA3}
+#addBtn{background:#DC7FA3;color:#fff;box-shadow:0 6px 16px rgba(220,127,163,.55)}
+#addBtn:hover{background:#C65D86}
+#thanksCard .thanks li{background:var(--pink-soft)}
+#shareCard .share-box{background:linear-gradient(160deg,#FBDCE8,var(--pink-soft));border-color:#E58FB2}
+#shareCard #copyShare{background:#DC7FA3;color:#fff}
+#shareCard #copyShare:hover{background:#C65D86}
+#shareCard .share-note{background:var(--pink-soft);border:2px solid #F9D3E1}
+body.registry-open .bottombar{background:rgba(253,232,240,.97);border-top-color:var(--pink)}
 </style>
 </head>
 <body>
@@ -667,26 +730,11 @@ body.show-how .wrap{max-width:1180px}
       <!-- ADD ITEM (parent) -->
       <section class="card" id="addCard" style="display:none">
         <h2 id="addTitle">➕ Add items to this registry</h2>
-        <p class="sub">Paste a mystrollers.com product link and the name fills itself in — or just type the item name by hand, handy for in-store-only items.</p>
-        <form id="addForm">
-          <label for="itemLink">Product link (optional)</label>
-          <input type="url" id="itemLink" inputmode="url" autocomplete="off" placeholder="Paste a mystrollers.com product link — the name fills in below">
-          <label for="itemName">Item name *</label>
-          <input type="text" id="itemName" placeholder="e.g. UPPAbaby Vista V3 Stroller" required>
-          <div class="row3">
-            <div>
-              <label for="itemPrice">Price ($)</label>
-              <input type="number" id="itemPrice" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
-            </div>
-            <div>
-              <label for="itemQty">Qty</label>
-              <input type="number" id="itemQty" min="1" max="99" step="1" value="1" inputmode="numeric">
-            </div>
-          </div>
-          <div class="checks">
-            <label class="check"><input type="checkbox" id="itemMust"> ⭐ Must-have</label>
-            <label class="check"><input type="checkbox" id="itemGroup"> 👥 Group gift</label>
-          </div>
+        <p class="sub">Paste a <b>mystrollers.com</b> product link — the name, picture and price fill in automatically. Only mystrollers.com links can be added.</p>
+        <form id="addForm" novalidate>
+          <label for="itemLink">Mystrollers.com product link *</label>
+          <input type="url" id="itemLink" inputmode="url" autocomplete="off" placeholder="https://www.mystrollers.com/product-name.html" required>
+          <div class="add-preview" id="addPreview" aria-live="polite"></div>
           <div class="error" id="addError"></div>
           <div class="success" id="addSuccess"></div>
           <div class="form-actions">
@@ -832,6 +880,27 @@ function safeLink(link){
   if(/^https?:\/\//i.test(link)) return link;
   if(/^[a-z][a-z0-9+.-]*:/i.test(link)) return ""; // reject javascript:, data:, etc.
   return "https://" + link.replace(/^\/+/,"");
+}
+/* v9: Add Items accepts mystrollers.com product links only. */
+function normalizeMystrollersLink(raw){
+  raw = String(raw||"").trim();
+  if(!raw) return {error:"Please paste a mystrollers.com product link."};
+  var candidate = /^https?:\/\//i.test(raw) ? raw : "https://" + raw.replace(/^\/+/, "");
+  var u;
+  try{ u = new URL(candidate); }catch(e){
+    return {error:"That doesn't look like a link. Please paste a mystrollers.com product link."};
+  }
+  var host = u.hostname.toLowerCase();
+  if(host !== "mystrollers.com" && !host.endsWith(".mystrollers.com")){
+    return {error:"Only mystrollers.com product links can be added. Please paste a link from mystrollers.com."};
+  }
+  if(!/\.html?$/i.test(u.pathname)){
+    return {error:"That mystrollers.com link doesn't look like a product page. Open the item on mystrollers.com and paste its product link."};
+  }
+  return {link:"https://www.mystrollers.com" + u.pathname + u.search};
+}
+function isMystrollersLink(link){
+  return !!normalizeMystrollersLink(link).link;
 }
 function fmtDate(iso){
   if(!iso) return "";
@@ -1042,7 +1111,7 @@ function renderItems(){
       ? '<span class="tag bought">✅ PURCHASED'+(it.by?" BY "+esc(it.by.toUpperCase()):"")+"</span>"
       : '<span class="tag need">STILL NEEDED</span>';
     var actions = "";
-    var itemLink=safeLink(it.link);
+    var itemLink=isMystrollersLink(it.link)?normalizeMystrollersLink(it.link).link:"";
     if(itemLink && !it.purchased)
       actions += '<a class="btn btn-buy btn-small" href="'+esc(itemLink)+'" target="_blank" rel="noopener">🛒 View / buy on mystrollers.com</a>';
     else if(itemLink)
@@ -1346,7 +1415,7 @@ function refreshIncoming(){
     $("incomingUndo").style.display = "inline-flex";
   } else if(status === "already"){
     $("incomingTitle").textContent = "✅ Already on your registry";
-    $("incomingMsg").textContent = "“" + p.name + "” is already on " + parents + "'s registry, so we didn't add it twice. Need more than one? Bump the quantity with Edit on the item.";
+    $("incomingMsg").textContent = "“" + p.name + "” is already on " + parents + "'s registry, so we didn't add it twice.";
     $("incomingViewRegistry").style.display = "inline-flex";
   } else if(status === "removed"){
     $("incomingTitle").textContent = "↩️ Removed";
@@ -1362,10 +1431,8 @@ function refreshIncoming(){
     $("incomingMsg").textContent = "One tap adds it to " + parents + "'s registry — name and product link included, nothing to type.";
     $("incomingAdd").style.display = "inline-flex";
     $("incomingAdd").textContent = "➕ Add to " + parents + "'s registry";
-    // Pre-fill the add form too, so price/qty/flags can be tweaked instead.
-    $("itemName").value = p.name;
-    $("itemLink").value = p.link || "";
-    if(p.price) $("itemPrice").value = p.price;
+    // Pre-fill the link-only add form too.
+    if(p.link) $("itemLink").value = p.link;
   } else {
     $("incomingTitle").textContent = "🎁 Almost done — one step left";
     $("incomingMsg").textContent = "You don't have a registry on this device yet. Add your name and we'll create your registry with “" + p.name + "” already on it.";
@@ -1701,14 +1768,13 @@ $("items").addEventListener("click", function(e){
     if(state.mode==="guest") showUpdatedLink();
   } else if(act==="edit"){
     state.editingId = it.id;
-    $("itemName").value = it.name; delete $("itemName").dataset.autofilled; $("itemLink").value = it.link||"";
-    $("itemPrice").value = it.price||""; $("itemQty").value = it.qty||1;
-    $("itemMust").checked = !!it.must; $("itemGroup").checked = !!it.group;
+    $("itemLink").value = it.link||"";
+    showAddPreview({name:it.name, price:it.price, image:it.image});
     $("addBtn").textContent = "💾 Save changes";
-    $("addTitle").textContent = "✏️ Edit item";
+    $("addTitle").textContent = "✏️ Edit item link";
     $("cancelEdit").style.display = "inline-flex";
     $("addCard").scrollIntoView({behavior:"smooth"});
-    $("itemName").focus();
+    $("itemLink").focus();
   } else if(act==="delete"){
     if(b.dataset.armed){
       state.registry.items = state.registry.items.filter(function(x){ return x.id!==it.id; });
@@ -1720,54 +1786,133 @@ $("items").addEventListener("click", function(e){
   }
 });
 
-/* ---------- Add / edit form ---------- */
+/* ---------- Add / edit form (v9: mystrollers.com link only) ---------- */
+var productDetailsCache = {};
+var addPreviewTimer = null;
+
+function showAddPreview(d){
+  var box = $("addPreview");
+  if(!d || !d.name){ box.classList.remove("show"); box.innerHTML = ""; return; }
+  box.innerHTML =
+    (d.image ? '<img src="'+esc(d.image)+'" alt="" onerror="this.remove()">' : "") +
+    '<div><div class="ap-name">'+esc(d.name)+'</div>' +
+    '<div class="ap-price">'+(Number(d.price)>0 ? money(d.price) : "Price will show on mystrollers.com")+'</div></div>';
+  box.classList.add("show");
+}
+
+/* Best-effort auto name/picture/price from the product page itself
+   (og: tags + JSON-LD Product). If the browser blocks the cross-site
+   read, fall back to the name built from the link — the item is still
+   added, just without picture/price. */
+async function fetchProductDetails(link){
+  if(productDetailsCache[link]) return productDetailsCache[link];
+  var fallback = {name:nameFromProductUrl(link), price:0, image:"", link:link};
+  var details = fallback;
+  try{
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
+    var res = await fetch(link, {credentials:"omit", signal: ctrl ? ctrl.signal : undefined});
+    if(timer) clearTimeout(timer);
+    if(res && res.ok){
+      var doc = new DOMParser().parseFromString(await res.text(), "text/html");
+      function meta(sel){ var m = doc.querySelector(sel); return m ? (m.getAttribute("content")||"").trim() : ""; }
+      var name = meta('meta[property="og:title"]') || (doc.title||"").replace(/\s*[-|]\s*MyStrollers\.com\s*$/i,"").trim();
+      var image = meta('meta[property="og:image"]');
+      var price = parseFloat(meta('meta[property="product:price:amount"]') || meta('meta[property="og:price:amount"]')) || 0;
+      doc.querySelectorAll('script[type="application/ld+json"]').forEach(function(sc){
+        try{
+          var data = JSON.parse(sc.textContent);
+          (Array.isArray(data)?data:[data]).forEach(function(node){
+            var nodes = node && node["@graph"] ? node["@graph"] : [node];
+            nodes.forEach(function(n){
+              if(!n || !/product/i.test(String(n["@type"]||""))) return;
+              if(n.name) name = String(n.name).trim();
+              var img = Array.isArray(n.image) ? n.image[0] : n.image;
+              if(img) image = typeof img === "string" ? img : (img.url||image);
+              var offers = Array.isArray(n.offers) ? n.offers[0] : n.offers;
+              if(offers && parseFloat(offers.price)) price = parseFloat(offers.price);
+            });
+          });
+        }catch(e){}
+      });
+      details = {name:name || fallback.name, price:price, image:safeLink(image), link:link};
+    }
+  }catch(e){ /* blocked/offline: slug-name fallback above */ }
+  productDetailsCache[link] = details;
+  return details;
+}
+
 function resetAddForm(){
   state.editingId = null;
-  $("addForm").reset(); $("itemQty").value = 1; delete $("itemName").dataset.autofilled;
+  $("addForm").reset();
+  showAddPreview(null);
+  $("addBtn").disabled = false;
   $("addBtn").textContent = "➕ Add to registry";
   $("addTitle").textContent = "➕ Add items to this registry";
   $("cancelEdit").style.display = "none";
   $("addError").classList.remove("show");
 }
 $("cancelEdit").addEventListener("click", resetAddForm);
-$("addForm").addEventListener("submit", function(e){
+
+$("itemLink").addEventListener("input", function(){
+  $("addError").classList.remove("show");
+  var checked = normalizeMystrollersLink(this.value);
+  clearTimeout(addPreviewTimer);
+  if(!checked.link){ showAddPreview(null); return; }
+  var link = checked.link;
+  addPreviewTimer = setTimeout(async function(){
+    var d = await fetchProductDetails(link);
+    // Only show it if the box still holds this same link.
+    if(normalizeMystrollersLink($("itemLink").value).link === link) showAddPreview(d);
+  }, 450);
+});
+
+$("addForm").addEventListener("submit", async function(e){
   e.preventDefault();
   if(!state.registry) return;
-  var name = $("itemName").value.trim();
   var err = $("addError");
-  if(!name){ err.textContent="Please add an item name."; err.classList.add("show"); return; }
+  var checked = normalizeMystrollersLink($("itemLink").value);
+  if(!checked.link){
+    err.textContent = checked.error;
+    err.classList.add("show");
+    showAddPreview(null);
+    $("itemLink").focus();
+    return;
+  }
   err.classList.remove("show");
-  var data = { name:name, link:$("itemLink").value, price:$("itemPrice").value,
-               qty:$("itemQty").value, must:$("itemMust").checked, group:$("itemGroup").checked };
-  if(state.editingId){
+  var btn = $("addBtn");
+  var editing = !!state.editingId;
+  btn.disabled = true;
+  btn.textContent = editing ? "💾 Saving…" : "➕ Adding…";
+  var d = await fetchProductDetails(checked.link);
+  if(!d.name){
+    btn.disabled = false;
+    btn.textContent = editing ? "💾 Save changes" : "➕ Add to registry";
+    err.textContent = "We couldn't read that product link. Please open the item on mystrollers.com and paste its product link again.";
+    err.classList.add("show");
+    return;
+  }
+  if(editing){
     var it = state.registry.items.filter(function(x){ return x.id===state.editingId; })[0];
-    if(it){ it.name=data.name; it.link=safeLink(data.link); it.price=Number(data.price)||0;
-            it.qty=Number(data.qty)||1; it.must=data.must; it.group=data.group; }
+    if(it){
+      // Link-only edit: qty / must-have / group / purchased stay as they were.
+      it.name = d.name; it.link = d.link;
+      if(d.price) it.price = d.price;
+      if(d.image) it.image = d.image;
+    }
     persist(); render(); resetAddForm();
-    flashAddSuccess("✅ Saved changes to “" + name + "”.");
+    flashAddSuccess("✅ Saved changes to “" + d.name + "”.");
   } else {
-    var added = addItem(data); resetAddForm();
-    flashAddSuccess("✅ Added “" + name + "” to your registry.");
-    if(state.pendingProduct && state.pendingProduct.name===name && state.incomingStatus==="pending"){
+    var added = addItem({name:d.name, link:d.link, price:d.price, image:d.image, qty:1});
+    resetAddForm();
+    flashAddSuccess("✅ Added “" + d.name + "” to your registry.");
+    if(state.pendingProduct && state.pendingProduct.link===d.link && state.incomingStatus==="pending"){
       state.incomingStatus = "added";
       state.lastAddedId = added.id;
       cleanIncomingFromUrl();
       refreshIncoming();
     }
   }
-});
-
-/* ---------- Product link auto-fill (inside the one Add a Gift form) ---------- */
-$("itemName").addEventListener("input", function(){ delete this.dataset.autofilled; });
-$("itemLink").addEventListener("input", function(){
-  var link = safeLink(this.value);
-  var name = link ? nameFromProductUrl(link) : "";
-  var nameInput = $("itemName");
-  if(name && (!nameInput.value.trim() || nameInput.dataset.autofilled)){
-    nameInput.value = name;
-    nameInput.dataset.autofilled = "1";
-  }
-  $("addError").classList.remove("show");
 });
 
 /* ---------- Paste a family's share link (guest fallback) ---------- */
