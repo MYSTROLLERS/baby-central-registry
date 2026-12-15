@@ -912,6 +912,13 @@ body.parent-view .guest-footer{display:none!important}
 @media(max-width:859px){
   body.parent-view #regShareBtn,body.parent-view #regAddBtn{display:none!important}
 }
+/* v25 (Dec 15, 2026): registry item image click -> product page (new tab) */
+.item-photo-link{display:block;flex:0 0 auto;text-decoration:none;cursor:pointer}
+.item-photo-link .item-photo,.item-photo-link .item-emoji{display:grid}
+.item-photo-link img.item-photo{display:block}
+body.guest-view #registryCard .item-photo-link{width:100%}
+body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
+.item-photo-link:focus-visible{outline:3px solid var(--pink-dark,#C65D86);outline-offset:3px;border-radius:18px}
 </style>
 </head>
 <body>
@@ -1781,6 +1788,11 @@ function renderItems(){
     var photo = it.image
       ? '<img class="item-photo" src="'+esc(it.image)+'" alt="" loading="lazy" data-emoji="'+emojiFor(it.name)+'" onerror="var d=document.createElement(\'div\');d.className=\'item-emoji\';d.textContent=this.dataset.emoji;this.replaceWith(d)">'
       : '<div class="item-emoji" aria-hidden="true">'+emojiFor(it.name)+'</div>';
+    /* v25: clicking the item image opens the product on mystrollers.com
+       in a new tab (gift cards -> buy-gift-card page). */
+    var photoHref = it.giftCard ? "https://www.mystrollers.com/buy-gift-card" : itemLink;
+    if(photoHref)
+      photo = '<a class="item-photo-link" href="'+esc(photoHref)+'" target="_blank" rel="noopener" aria-label="View '+esc(it.name)+' on mystrollers.com">'+photo+'</a>';
     return '<li class="item'+(it.purchased?" purchased":"")+'">'+
       '<div class="item-top">'+photo+
       '<div class="item-main"><div class="item-store">'+(it.giftCard?"Baby Central gift card":itemLink?"mystrollers.com":"Registry gift")+'</div>'+
