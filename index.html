@@ -717,6 +717,12 @@ body.registry-open #registryCard .reg-head:after{content:"";position:absolute;wi
   background:radial-gradient(circle at 50% 82%,rgba(169,214,211,.8) 0 34%,rgba(255,255,255,.25) 35% 100%);
   box-shadow:-95px 150px 0 -38px rgba(253,238,224,.95),-150px 128px 0 -52px rgba(222,233,215,.8)}
 body.registry-open #registryCard .reg-head>div{position:relative;z-index:1}
+#parentSignOutBtn{position:absolute;top:18px;right:18px;z-index:2;display:none;
+  min-height:42px;padding:9px 16px;background:#fff;border:2px solid var(--line);
+  color:var(--navy);box-shadow:none}
+#parentSignOutBtn:hover{background:var(--pink-soft);border-color:var(--pink)}
+#parentSignOutBtn:disabled{opacity:.65;cursor:wait}
+@media(max-width:560px){#parentSignOutBtn{top:12px;right:12px;min-height:38px;padding:7px 12px;font-size:13.5px}}
 #registryCard .reg-eyebrow{color:var(--sage-dark);letter-spacing:.14em}
 body.guest-view #registryCard .reg-eyebrow{display:none}
 body.registry-open #registryCard .reg-title{font-family:Georgia,"Times New Roman",serif;
@@ -1010,6 +1016,7 @@ body.guest-view .guest-gc{display:block}
             <a href="#" class="signin-forgot" id="signinForgot">Forgot password?</a>
           </div>
           <div class="error" id="signinError"></div>
+          <div class="success" id="signinSuccess"></div>
           <button class="btn signup-submit" type="submit" id="signinBtn">Sign In</button>
           <div class="signin-or">or</div>
           <p class="signup-signin">New to Baby Central? <a href="#create" id="signinCreate">Create my registry</a></p>
@@ -1128,6 +1135,7 @@ body.guest-view .guest-gc{display:block}
             <div class="due" id="regDue"></div>
             <div class="guest-banner-sub">Baby Central &nbsp;•&nbsp; Brooklyn, NY &nbsp;•&nbsp; Gifts from mystrollers.com only</div>
           </div>
+          <button class="btn btn-small" id="parentSignOutBtn" type="button">Sign out</button>
         </div>
 
         <div class="registry-tools-row">
@@ -1720,6 +1728,7 @@ function render(){
     $("checklistDetails").open = false;
   }
   $("regAddBtn").style.display = parentMode?"inline-flex":"none";
+  $("parentSignOutBtn").style.display = (has && parentMode && !state.fromSharedLink)?"inline-flex":"none";
   $("thanksCard").style.display = (has && parentMode)?"block":"none";
   $("guestNameBlock").style.display = (has && !parentMode)?"block":"none";
   $("modeParent").classList.toggle("active", parentMode);
@@ -2383,6 +2392,7 @@ function showSignin(){
   document.body.classList.remove("show-how");
   document.body.classList.remove("show-saved","show-reset");
   document.body.classList.add("show-signin");
+  $("signinSuccess").classList.remove("show");
   var remembered = "";
   try{ remembered = localStorage.getItem(LS_REMEMBER) || ""; }catch(e){}
   if(remembered && !$("signinEmail").value){
@@ -2434,6 +2444,36 @@ $("navFind").addEventListener("click", function(){ showFind(); });
 $("navHow").addEventListener("click", function(){ showHow(); });
 $("howCreate").addEventListener("click", function(){ showSignup(); });
 $("navSignIn").addEventListener("click", function(){ showSignin(); });
+async function signOutParent(){
+  var btn = $("parentSignOutBtn");
+  btn.disabled = true;
+  btn.textContent = "Signing out…";
+  try{
+    if(backendOn()) await sb.auth.signOut();
+  }catch(e){ /* still close the parent view on this device */ }
+  state.registry = null;
+  state.mode = "parent";
+  state.fromSharedLink = false;
+  state.editingId = null;
+  state.search = "";
+  $("search").value = "";
+  $("signinPassword").value = "";
+  $("signupPassword").value = "";
+  try{
+    localStorage.removeItem(LS_ACTIVE);
+    localStorage.removeItem(LS_PENDING_SIGNUP);
+  }catch(e2){}
+  try{ history.replaceState(null, "", window.location.pathname); }catch(e3){}
+  render();
+  refreshIncoming();
+  showSignin();
+  var done = $("signinSuccess");
+  done.textContent = "You're signed out.";
+  done.classList.add("show");
+  btn.disabled = false;
+  btn.textContent = "Sign out";
+}
+$("parentSignOutBtn").addEventListener("click", signOutParent);
 $("signupFind").addEventListener("click", function(e){ e.preventDefault(); showFind(); });
 $("findCreate").addEventListener("click", function(e){ e.preventDefault(); showSignup(); });
 $("signupSignIn").addEventListener("click", function(e){
