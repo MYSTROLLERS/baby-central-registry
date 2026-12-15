@@ -867,6 +867,24 @@ body.registry-open.registry-list #registryCard .item-main{padding-top:6px}
 .check-shop{color:#007A87}
 body.registry-open .bottombar{background:rgba(255,246,233,.97);border-top:2px solid var(--line)}
 body.registry-open .bottombar .btn{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* v17 gift cards */
+.gc-box{margin-top:22px;border-top:2px dashed #F3B7CD;padding-top:18px}
+.gc-box h3{margin:0 0 6px}
+.gc-amounts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.gc-amt{border:2px solid #F3B7CD;background:#fff;border-radius:999px;padding:9px 16px;font-weight:900;cursor:pointer}
+.gc-amt.active{background:#DC7FA3;border-color:#DC7FA3;color:#fff}
+.gc-custom{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.gc-custom input{max-width:170px}
+.gc-note{color:var(--muted);font-size:13px;font-weight:700;margin-top:8px}
+.tag.giftcard{background:#FDE8F0;color:#B44A78}
+.item-gc-hint{font-size:13px;color:var(--muted);font-weight:700;margin-top:6px}
+.guest-gc{display:none;margin:14px 0;background:linear-gradient(135deg,#FDE8F0,#FFF6E9);border:2px solid #F3B7CD;border-radius:18px;padding:16px}
+body.guest-view .guest-gc{display:block}
+.guest-gc h3{margin:0 0 4px}
+.guest-gc p{margin:0;color:var(--muted);font-weight:700}
+.guest-gc .gc-amounts{margin-bottom:0}
+.guest-gc a.gc-amt{text-decoration:none;color:inherit;display:inline-block}
 </style>
 </head>
 <body>
@@ -1141,6 +1159,12 @@ body.registry-open .bottombar .btn{background:var(--navy);color:#fff;border-colo
           <span id="guestShippingMark">After buying, tap <b>“Mark as purchased”</b> on the gift and send the updated link back to the parents so nobody buys it twice.</span>
         </div>
 
+        
+        <div class="guest-gc" id="guestGiftCard">
+          <h3>🎁 Not sure what to pick? Give a Baby Central gift card</h3>
+          <p>Tap an amount to text the store — or call <a href="tel:+17183722229" target="_top">718-372-2229</a> / buy in store at 2436 McDonald Ave, Brooklyn.</p>
+          <div class="gc-amounts" id="guestGcAmounts"></div>
+        </div>
         <div id="guestNameBlock" style="display:none">
           <label for="guestName">Your name (so the parents can thank you 💌)</label>
           <input type="text" id="guestName" placeholder="e.g. Aunt Rachel" autocomplete="name">
@@ -1196,6 +1220,20 @@ body.registry-open .bottombar .btn{background:var(--navy);color:#fff;border-colo
             <button class="btn btn-ghost" type="button" id="cancelEdit" style="display:none">Cancel edit</button>
           </div>
         </form>
+
+        <div class="gc-box" id="giftCardBox">
+          <h3>🎁 Or add a Baby Central gift card</h3>
+          <p class="sub">Pick an amount — guests can buy it by phone, text, or in store, then mark it purchased here.</p>
+          <div class="gc-amounts" id="gcAmounts" role="group" aria-label="Gift card amount"></div>
+          <div class="gc-custom">
+            <label for="gcCustom" style="margin:0">Custom $</label>
+            <input type="number" id="gcCustom" min="5" max="1000" step="1" inputmode="numeric" placeholder="e.g. 75">
+            <button class="btn btn-orange" type="button" id="gcAddBtn">🎁 Add gift card</button>
+          </div>
+          <div class="error" id="gcError"></div>
+          <div class="success" id="gcSuccess"></div>
+          <p class="gc-note">Gift cards are excluded from the 10% completion discount.</p>
+        </div>
 
       </section>
 
@@ -1711,15 +1749,17 @@ function render(){
   $("totalDone").textContent = money(t.done);
   $("totalLeft").textContent = money(t.left);
 
-  var save10 = t.left * 0.10;
+  var leftNoGc = r.items.reduce(function(sum,it){ return sum + (it.giftCard||it.purchased ? 0 : (Number(it.price)||0)*(Number(it.qty)||1)); },0);
+  var save10 = leftNoGc * 0.10;
   $("completionBox").innerHTML = "<b>🎉 10% completion discount:</b> " +
-    (t.left>0
-      ? "finish the remaining <b>"+money(t.left)+"</b> of this list and save about <b>"+money(save10)+"</b> on one completion order."
+    (leftNoGc>0
+      ? "finish the remaining <b>"+money(leftNoGc)+"</b> of this list and save about <b>"+money(save10)+"</b> on one completion order."
       : "one order, 10% off whatever's left on the list.") +
     (r.due ? " Your window: <b>"+addDays(r.due,-30)+" – "+addDays(r.due,90)+"</b> (30 days before to 90 days after the due date)." : " Valid 30 days before to 90 days after the due date.") +
     " Excludes sale/floor-sample items, gift cards, and furniture delivery &amp; assembly ($149 — baby gear delivery &amp; assembly is free).";
 
   renderItems();
+  if(typeof renderGcAmounts==="function") renderGcAmounts();
   renderChecklist();
   renderThanks();
   updateShareLinks();
@@ -1746,6 +1786,7 @@ function renderItems(){
   ul.innerHTML = list.map(function(it){
     var qty = Number(it.qty)||1, price = Number(it.price)||0;
     var tags = "";
+    if(it.giftCard) tags += '<span class="tag giftcard">Gift card</span>';
     if(it.must) tags += '<span class="tag must">Must-have</span>';
     if(it.group) tags += '<span class="tag group">Group gift</span>';
     tags += it.purchased
@@ -1753,7 +1794,10 @@ function renderItems(){
       : '<span class="tag need">Still needed</span>';
     var actions = "";
     var itemLink=isMystrollersLink(it.link)?normalizeMystrollersLink(it.link).link:"";
-    if(itemLink && !it.purchased)
+    if(it.giftCard && !it.purchased && state.mode==="guest")
+      actions += '<a class="btn btn-buy btn-small" href="tel:+17183722229" target="_top">📞 Buy gift card</a>'+
+                 '<a class="btn btn-soft btn-small" href="sms:+17183722229?&body='+encodeURIComponent("Hi Baby Central! I'd like to buy a "+money(price)+" gift card for "+state.registry.parents+"'s registry.")+'" target="_top">💬 Text store</a>';
+    else if(itemLink && !it.purchased)
       actions += '<a class="btn btn-buy btn-small" href="'+esc(itemLink)+'" target="_blank" rel="noopener">'+(state.mode==="guest"?"Buy Now":"View product")+'</a>';
     else if(itemLink)
       actions += '<a class="btn btn-soft btn-small" href="'+esc(itemLink)+'" target="_blank" rel="noopener">'+(state.mode==="guest"?"Purchased":"View product")+'</a>';
@@ -1770,11 +1814,13 @@ function renderItems(){
       : '<div class="item-emoji" aria-hidden="true">'+emojiFor(it.name)+'</div>';
     return '<li class="item'+(it.purchased?" purchased":"")+'">'+
       '<div class="item-top">'+photo+
-      '<div class="item-main"><div class="item-store">'+(itemLink?"mystrollers.com":"Registry gift")+'</div>'+
+      '<div class="item-main"><div class="item-store">'+(it.giftCard?"Baby Central gift card":itemLink?"mystrollers.com":"Registry gift")+'</div>'+
       '<div class="item-name">'+esc(it.name)+'</div>'+
       '<div class="item-meta">Qty '+qty+(price?" · "+money(price)+" each":" · price in store / online")+'</div>'+
       '<div class="item-desired"><span>Desired: '+qty+'</span><span>Purchased: '+(it.purchased?qty:0)+'</span></div>'+
-      '<div class="tags">'+tags+'</div></div></div>'+
+      '<div class="tags">'+tags+'</div>'+
+      (it.giftCard && state.mode==="guest" && !it.purchased ? '<div class="item-gc-hint">Call/text 718-372-2229 or buy in store, then mark it purchased.</div>' : '')+
+      '</div></div>'+
       '<div class="item-footer"><div class="item-price">'+(price?money(price*qty):"See price online")+(qty>1&&price?"<small>"+money(price)+" × "+qty+"</small>":"")+'</div>'+
       '<div class="item-actions">'+actions+'</div></div></li>';
   }).join("");
@@ -1900,7 +1946,7 @@ function addItem(data){
   var item = {
     id: uid(), name: data.name, price: Number(data.price)||0, qty: Number(data.qty)||1,
     link: safeLink(data.link), image: safeLink(data.image), must: !!data.must, group: !!data.group,
-    purchased: false, by: ""
+    purchased: false, by: "", giftCard: !!data.giftCard
   };
   state.registry.items.push(item);
   persist(); render();
@@ -2567,6 +2613,9 @@ $("items").addEventListener("click", async function(e){
     }
     persist(); render();
     if(state.mode==="guest") showUpdatedLink();
+  } else if(act==="edit" && it.giftCard){
+    var amt = parseFloat(prompt("Gift card amount ($5–$1,000):", Number(it.price)||50));
+    if(amt>=5 && amt<=1000){ it.price = Math.round(amt); it.name = "Baby Central Gift Card — " + money(it.price); persist(); render(); }
   } else if(act==="edit"){
     state.editingId = it.id;
     $("itemLink").value = it.link||"";
@@ -2715,6 +2764,41 @@ $("addForm").addEventListener("submit", async function(e){
     }
   }
 });
+
+
+/* ---------- v17 gift cards ---------- */
+var GC_AMOUNTS = [25,50,100,150,250];
+var gcSelected = 50;
+function renderGcAmounts(){
+  $("gcAmounts").innerHTML = GC_AMOUNTS.map(function(a){
+    return '<button type="button" class="gc-amt'+(a===gcSelected&&!$("gcCustom").value?' active':'')+'" data-gc-amt="'+a+'">$'+a+'</button>';
+  }).join("");
+  var parents = state.registry ? state.registry.parents : "the parents";
+  $("guestGcAmounts").innerHTML = GC_AMOUNTS.map(function(a){
+    var body = encodeURIComponent("Hi Baby Central! I'd like to buy a $"+a+" gift card for "+parents+"'s registry.");
+    return '<a class="gc-amt" href="sms:+17183722229?&body='+body+'" target="_top">$'+a+'</a>';
+  }).join("");
+}
+$("gcAmounts").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-gc-amt]"); if(!b) return;
+  gcSelected = Number(b.dataset.gcAmt); $("gcCustom").value = ""; renderGcAmounts();
+});
+$("gcCustom").addEventListener("input", renderGcAmounts);
+$("gcAddBtn").addEventListener("click", function(){
+  if(!state.registry) return;
+  var err = $("gcError"), ok = $("gcSuccess");
+  var amt = $("gcCustom").value ? Math.round(Number($("gcCustom").value)) : gcSelected;
+  if(!(amt>=5 && amt<=1000)){
+    err.textContent = "Enter a gift card amount between $5 and $1,000."; err.classList.add("show"); ok.classList.remove("show"); return;
+  }
+  err.classList.remove("show");
+  var existing = state.registry.items.filter(function(x){ return x.giftCard && !x.purchased && Number(x.price)===amt; })[0];
+  if(existing){ existing.qty = Math.min(99,(Number(existing.qty)||1)+1); persist(); render(); }
+  else addItem({name:"Baby Central Gift Card — "+money(amt), price:amt, qty:1, giftCard:true});
+  ok.textContent = "✅ Added a "+money(amt)+" Baby Central gift card to your registry.";
+  ok.classList.add("show");
+});
+renderGcAmounts();
 
 /* ---------- Paste a family's share link (guest fallback) ---------- */
 async function openPastedRegistryLink(inputId, errorId){
