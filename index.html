@@ -1642,6 +1642,7 @@ function visibleItems(){
 }
 
 function render(){
+  enrichMissingItems();
   var r = state.registry;
   var has = !!r;
   document.body.classList.toggle("registry-open", has);
@@ -2722,6 +2723,51 @@ function showAddPreview(d){
   box.classList.add("show");
 }
 
+/* v23: same-origin product-feed index (products.json, generated from
+   mystrollers.com/feed/custom/3847). Product pages can't be read
+   cross-site from registry.mystrollers.com (no CORS), which is why
+   link adds showed "See price online" with no picture. */
+var productIndexPromise = null;
+function loadProductIndex(){
+  if(!productIndexPromise){
+    productIndexPromise = fetch("products.json", {cache:"force-cache"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ return (j && j.products) || {}; })
+      .catch(function(){ return {}; });
+  }
+  return productIndexPromise;
+}
+async function feedProductDetails(link){
+  try{
+    var path = new URL(link).pathname.toLowerCase();
+    var idx = await loadProductIndex();
+    var row = idx[path];
+    if(row) return {name:row[0], price:Number(row[1])||0, image:safeLink(row[2]), link:link};
+  }catch(e){}
+  return null;
+}
+var enrichingRegistryId = null;
+function enrichMissingItems(){
+  var r = state.registry;
+  if(!r || enrichingRegistryId === r.id) return;
+  var missing = r.items.filter(function(it){ return it.link && !it.giftCard && (!(Number(it.price)>0) || !it.image); });
+  if(!missing.length) return;
+  enrichingRegistryId = r.id;
+  loadProductIndex().then(function(idx){
+    var changed = false;
+    missing.forEach(function(it){
+      try{
+        var row = idx[new URL(it.link).pathname.toLowerCase()];
+        if(!row) return;
+        if(!(Number(it.price)>0) && Number(row[1])>0){ it.price = Number(row[1]); changed = true; }
+        if(!it.image && row[2]){ it.image = safeLink(row[2]); changed = true; }
+        if(row[0] && it.name === nameFromProductUrl(it.link)){ it.name = row[0]; changed = true; }
+      }catch(e){}
+    });
+    if(changed){ if(state.mode==="parent" && !state.fromSharedLink) persist(); render(); }
+  });
+}
+
 /* Best-effort auto name/picture/price from the product page itself
    (og: tags + JSON-LD Product). If the browser blocks the cross-site
    read, fall back to the name built from the link — the item is still
@@ -2729,7 +2775,9 @@ function showAddPreview(d){
 async function fetchProductDetails(link){
   if(productDetailsCache[link]) return productDetailsCache[link];
   var fallback = {name:nameFromProductUrl(link), price:0, image:"", link:link};
-  var details = fallback;
+  var fromFeed = await feedProductDetails(link);
+  if(fromFeed && fromFeed.price){ productDetailsCache[link] = fromFeed; return fromFeed; }
+  var details = fromFeed || fallback;
   try{
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
@@ -3118,6 +3166,115 @@ var pollTimer = setInterval(function(){
   }
   if(pollCount >= 30) clearInterval(pollTimer); // ~15s of watching
 }, 500);
+
+/* v24 = v22 stay-on-store bridge + v23 price/photo index.
+   Bridge adds enrich missing price/image from products.json.
+   v22 stay-on-store bridge. Loaded inside registry.mystrollers.com.
+   Store page sends bc-registry-add; this page uses its own signed-in
+   Supabase session / saved registry, adds, and replies. No navigation. */
+var BC_STORE_ORIGINS = ["https://www.mystrollers.com", "https://mystrollers.com"];
+var bcEmbedAdd = /(?:^|[?#&])embed=add(?:&|$)/.test(location.search + location.hash);
+if (bcEmbedAdd) document.documentElement.classList.add("bc-embed-add");
+
+function bcProductUrl(p) {
+  return "https://registry.mystrollers.com/#product=" + encodeURIComponent(p.name) +
+    "&product_url=" + encodeURIComponent(p.link) +
+    (p.price ? "&price=" + encodeURIComponent(p.price) : "") +
+    (p.image ? "&image=" + encodeURIComponent(p.image) : "");
+}
+function bcReply(event, id, status, p, message) {
+  event.source.postMessage({
+    type: "bc-registry-add-result", id: id, status: status,
+    name: p && p.name || "", message: message || "",
+    registryUrl: state.registry && state.registry.shortCode
+      ? "https://registry.mystrollers.com/r/" + state.registry.shortCode
+      : "https://registry.mystrollers.com/",
+    continueUrl: p ? bcProductUrl(p) : "https://registry.mystrollers.com/"
+  }, event.origin);
+}
+async function bcFlushBackend() {
+  if (!backendOn() || !state.registry || !state.registry.backendId) return true;
+  clearTimeout(backendSyncTimer);
+  var s = await sb.auth.getSession();
+  if (!s.data.session) return false;
+  var r = await sb.from("registries").update({
+    parents: state.registry.parents, due_date: state.registry.due || null,
+    baby: state.registry.baby || "", items: state.registry.items
+  }).eq("id", state.registry.backendId);
+  if (r.error) throw r.error;
+  return true;
+}
+window.addEventListener("message", async function(event) {
+  if (BC_STORE_ORIGINS.indexOf(event.origin) < 0) return;
+  var d = event.data || {};
+  if (d.type === "bc-registry-ping") {
+    event.source.postMessage({type:"bc-registry-ready"}, event.origin);
+    return;
+  }
+  if (d.type !== "bc-registry-add") return;
+  var raw = d.product || {};
+  var p = {
+    name: String(raw.name || "").trim().slice(0, 240),
+    link: safeLink(String(raw.link || raw.url || "")),
+    price: Math.max(0, Number(raw.price) || 0),
+    image: safeLink(String(raw.image || ""))
+  };
+  if (!p.name || !isMystrollersLink(p.link)) {
+    bcReply(event, d.id, "error", p, "That product could not be added.");
+    return;
+  }
+  p.link = normalizeMystrollersLink(p.link).link;
+  try {
+    if (!p.price || !p.image) {
+      var feed = await feedProductDetails(p.link);
+      if (feed) {
+        if (!p.price && feed.price) p.price = feed.price;
+        if (!p.image && feed.image) p.image = feed.image;
+        if (feed.name && p.name === nameFromProductUrl(p.link)) p.name = feed.name;
+      }
+    }
+    var opened = false;
+    if (backendOn()) {
+      var session = await sb.auth.getSession();
+      if (session.data.session) {
+        state.pendingProduct = p;
+        state.incomingAuto = true;
+        state.incomingStatus = "pending";
+        opened = !!(await openOrCreateBackendRegistry(session.data.session.user));
+      }
+    }
+    if (!opened) {
+      var saved = loadSaved();
+      var activeId = null;
+      try { activeId = localStorage.getItem(LS_ACTIVE); } catch(e) {}
+      var active = saved.filter(function(r){ return r.id === activeId; })[0] || saved[saved.length - 1];
+      if (active && !active.demo) {
+        state.pendingProduct = p;
+        state.incomingAuto = true;
+        state.incomingStatus = "pending";
+        setRegistry(active, {mode:"parent"});
+        addPendingProduct();
+        opened = true;
+      }
+    }
+    if (!opened || !state.registry) {
+      try { localStorage.setItem("bc-registry-pending-product", JSON.stringify(p)); } catch(e) {}
+      bcReply(event, d.id, "needs_auth", p, "Sign in or create your registry to finish adding this gift.");
+      return;
+    }
+    if (state.incomingStatus === "pending") addPendingProduct();
+    await bcFlushBackend();
+    bcReply(event, d.id, state.incomingStatus === "already" ? "already" : "added", p,
+      state.incomingStatus === "already" ? "Already on your registry." : "Added to your registry.");
+  } catch(e) {
+    bcReply(event, d.id, "error", p, "We could not add it just now. Please try again.");
+  }
+});
+if (bcEmbedAdd && window.parent !== window) {
+  BC_STORE_ORIGINS.forEach(function(origin){
+    try { window.parent.postMessage({type:"bc-registry-ready"}, origin); } catch(e) {}
+  });
+}
 
 boot();
 })();
