@@ -1,7 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>Baby Central Registry</title>
 <script>
-// GitHub Pages serves this for /r/ABC123 — bounce to the app route, keeping the code.
-var m = location.pathname.match(/\/r\/([A-Za-z0-9]{6})\/?$/);
-location.replace(m ? "/#/r/" + m[1].toUpperCase() : "/");
+// GitHub Pages serves this for /r/ABC123 — bounce to the app route, keeping
+// whatever code was attempted so the app can explain invalid codes.
+var m = location.pathname.match(/\/r\/([^\/]+)\/?$/i);
+location.replace(m ? "/#/r/" + encodeURIComponent(m[1].toUpperCase()) : "/");
 </script>
 <p>Opening your registry… <a href="/">Continue</a></p>

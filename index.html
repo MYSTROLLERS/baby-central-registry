@@ -969,7 +969,7 @@ body.registry-open .bottombar .btn{background:var(--navy);color:#fff;border-colo
           <button class="btn signup-submit" type="submit" id="createBtn">Create My Registry</button>
           <p class="signup-signin">Already have a registry? <a href="#savedBlock" id="signupSignIn">Sign in</a></p>
           <p class="signin-guest"><a href="#find" id="signupFind">Shopping for someone? Find a registry</a></p>
-          <p class="hint">Your signup details stay on this device for now and are never included in your share link.</p>
+          <p class="hint" id="signupHint">Your signup details stay on this device for now and are never included in your share link.</p>
           <div class="form-actions"><button class="btn btn-ghost btn-small" type="button" id="demoBtn">👀 See a demo list</button></div>
         </form>
 
@@ -989,7 +989,7 @@ body.registry-open .bottombar .btn{background:var(--navy);color:#fff;border-colo
           <div class="signin-or">or</div>
           <p class="signup-signin">New to Baby Central? <a href="#create" id="signinCreate">Create my registry</a></p>
           <p class="signin-guest"><a href="#find" id="signinGuest">Opening a family's registry? Find it or paste their share link</a></p>
-          <p class="hint">Sign-in works on the device where you signed up for now — your details are never included in your share link.</p>
+          <p class="hint" id="signinHint">Sign-in works on the device where you signed up for now — your details are never included in your share link.</p>
         </form>
 
         <form id="findForm" class="signup-form" novalidate>
@@ -1003,7 +1003,7 @@ body.registry-open .bottombar .btn{background:var(--navy);color:#fff;border-colo
           <input type="date" id="findDue">
           <div class="error" id="findError"></div>
           <button class="btn signup-submit" type="submit" id="findBtn">Search Registry</button>
-          <p class="hint">For now, name search only finds registries saved on this device — it can't search other families yet.</p>
+          <p class="hint" id="findHint">For now, name search only finds registries saved on this device — it can't search other families yet.</p>
           <div class="find-results" id="findResults" aria-live="polite"></div>
           <div class="find-paste">
             <label for="findPasteInput">🎁 Have their share link? Paste it here instead</label>
@@ -1056,7 +1056,7 @@ body.registry-open .bottombar .btn{background:var(--navy);color:#fff;border-colo
   <section class="steps" aria-label="How buying a gift works">
     <div class="step"><div class="num">1</div><div><h3>Pick a gift</h3><p>Family opens the shared link and chooses something still needed.</p></div></div>
     <div class="step"><div class="num">2</div><div><h3>Buy it</h3><p>On <a href="https://www.mystrollers.com" target="_blank" rel="noopener">mystrollers.com</a> or in store at 2436 McDonald Ave, Brooklyn.</p></div></div>
-    <div class="step"><div class="num">3</div><div><h3>Mark purchased</h3><p>Tap “Mark as purchased,” then send the updated link back to the parents.</p></div></div>
+    <div class="step"><div class="num">3</div><div><h3>Mark purchased</h3><p id="guestStepMark">Tap “Mark as purchased,” then send the updated link back to the parents.</p></div></div>
   </section>
 
   <section class="card hero-info" aria-label="Registry benefits">
@@ -1138,7 +1138,7 @@ body.registry-open .bottombar .btn{background:var(--navy);color:#fff;border-colo
         <div class="guest-shipping" id="guestShipping">
           🚚 <b>Baby gear is delivered &amp; assembled FREE.</b> Furniture delivery &amp; assembly is $149.<br>
           Buy online at <a href="https://www.mystrollers.com" target="_blank" rel="noopener">mystrollers.com</a> or in store at Baby Central, 2436 McDonald Ave, Brooklyn, NY 11223 · <a href="tel:+17183722229" target="_top">718-372-2229</a>.<br>
-          After buying, tap <b>“Mark as purchased”</b> on the gift and send the updated link back to the parents so nobody buys it twice.
+          <span id="guestShippingMark">After buying, tap <b>“Mark as purchased”</b> on the gift and send the updated link back to the parents so nobody buys it twice.</span>
         </div>
 
         <div id="guestNameBlock" style="display:none">
@@ -1161,8 +1161,8 @@ body.registry-open .bottombar .btn{background:var(--navy);color:#fff;border-colo
 
         <!-- Updated link after a guest marks a gift -->
         <div class="updated" id="updatedBox">
-          <h3>✅ Thank you! One last step</h3>
-          <p>Send this <b>updated link</b> back to the parents so their list shows your gift as purchased and nobody buys it twice.</p>
+          <h3 id="updatedTitle">✅ Thank you! One last step</h3>
+          <p id="updatedText">Send this <b>updated link</b> back to the parents so their list shows your gift as purchased and nobody buys it twice.</p>
           <textarea id="updatedLink" readonly aria-label="Updated registry link"></textarea>
           <div class="share-actions">
             <button class="btn btn-teal btn-small" id="copyUpdated" type="button">📋 Copy updated link</button>
@@ -1213,7 +1213,7 @@ body.registry-open .bottombar .btn{background:var(--navy);color:#fff;border-colo
       <section class="card" id="shareCard" style="display:none">
         <div class="share-box">
           <h3>🔗 Share with family &amp; friends</h3>
-          <p>This link <b>contains your whole list</b> — names, due date, every item and what's already purchased. Anyone who opens it sees the registry, no account needed.</p>
+          <p id="shareHint">This link <b>contains your whole list</b> — names, due date, every item and what's already purchased. Anyone who opens it sees the registry, no account needed.</p>
           <textarea id="shareLink" readonly aria-label="Shareable registry link"></textarea>
           <div class="share-actions">
             <button class="btn btn-orange btn-small" id="copyShare" type="button">📋 Copy link</button>
@@ -1237,10 +1237,10 @@ body.registry-open .bottombar .btn{background:var(--navy);color:#fff;border-colo
         <ol class="how">
           <li><b>Parents:</b> build the list, copy the link above, text or email it to family.</li>
           <li><b>Guests:</b> open the link, pick a gift, buy it on mystrollers.com or in store, then tap <b>“Mark as purchased.”</b></li>
-          <li><b>Guests send the updated link back</b> to the parents — that newest link is the up-to-date list.</li>
-          <li><b>Parents:</b> open the updated link and tap <b>“Save this list on my device”</b> so your saved copy matches.</li>
+          <li id="shareStepGuest"><b>Guests send the updated link back</b> to the parents — that newest link is the up-to-date list.</li>
+          <li id="shareStepParent"><b>Parents:</b> open the updated link and tap <b>“Save this list on my device”</b> so your saved copy matches.</li>
         </ol>
-        <p class="hint">Because there's no account or server, the <b>newest link is always the truth</b>. If two guests shop at the same time from an older link, a quick text to the parents keeps everyone in sync. For in-store purchases, our team can help mark items too — call <a href="tel:+17183722229" target="_top">718-372-2229</a>.</p>
+        <p class="hint" id="sharingHint">Because there's no account or server, the <b>newest link is always the truth</b>. If two guests shop at the same time from an older link, a quick text to the parents keeps everyone in sync. For in-store purchases, our team can help mark items too — call <a href="tel:+17183722229" target="_top">718-372-2229</a>.</p>
         <button class="btn btn-soft btn-small" id="saveShared" type="button" style="display:none;width:100%">💾 Save this list on my device</button>
         <div class="success" id="savedSharedMsg">Saved on this device. You can reopen it anytime from “Your saved registries.”</div>
         <button class="btn btn-ghost btn-small" id="newRegistryBtn" type="button" style="display:none;width:100%;margin-top:10px">➕ Start another registry</button>
@@ -1460,7 +1460,7 @@ function decodeRegistry(code){
   }catch(e){ return null; }
 }
 
-/* ===== Backend v15 (Supabase Pro): real accounts, short links, Find, purchased sync.
+/* ===== Backend v16 (Supabase Pro): real accounts, short links, Find, purchased sync.
    Fill the two values from Supabase Dashboard > Project Settings > API.
    Until filled, site keeps working local-only exactly like v14. ===== */
 var SUPABASE_URL = "https://sywoefzcfpeazlfdgltk.supabase.co";
@@ -1471,6 +1471,40 @@ try{
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 }catch(e){ sb = null; }
 function backendOn(){ return !!sb; }
+function refreshBackendHints(){
+  if(!backendOn()) return;
+  $("signupHint").textContent = "Your account is saved securely with Baby Central, so you can sign in from any device. Your password is never included in your share link.";
+  $("signinHint").textContent = "Sign in from any device with your email and password. Your password is never included in your share link.";
+  $("findHint").textContent = "Search by the parents' first and last names, or paste their short share link below.";
+  $("guestStepMark").textContent = "Tap \u201cMark as purchased\u201d \u2014 the parents' list updates right away.";
+  $("guestShippingMark").innerHTML = "After buying, tap <b>\u201cMark as purchased\u201d</b> on the gift so the list updates right away and nobody buys it twice.";
+  $("shareHint").innerHTML = "Anyone who opens this <b>short link</b> sees your registry \u2014 no account needed. Changes and purchases update the same list for everyone.";
+  $("shareStepGuest").innerHTML = "<b>Guests tap \u201cMark as purchased\u201d</b> \u2014 the registry updates right away for everyone.";
+  $("shareStepParent").innerHTML = "<b>Parents:</b> sign in anytime, on any device, to see purchases and update your list.";
+  $("sharingHint").innerHTML = "Your list is saved to your Baby Central registry account, so the <b>same short link always shows the latest list</b>. For in-store purchases, our team can help mark items too \u2014 call <a href=\"tel:+17183722229\" target=\"_top\">718-372-2229</a>.";
+}
+function invalidShortCodeMessage(code){
+  return code
+    ? "That registry code \u201c" + code + "\u201d isn't valid. Check the link and try again, or search by the parents' names above."
+    : "That registry link isn't valid. Check the link and try again, or search by the parents' names above.";
+}
+function showInvalidShortCode(code){
+  render(); refreshIncoming(); showFind();
+  var err = $("findPasteError");
+  err.textContent = invalidShortCodeMessage(code);
+  err.classList.add("show");
+  if(code) $("findPasteInput").value = code;
+}
+async function openShortCodeOrExplain(code){
+  if(backendOn() && await loadShortCode(code)) return true;
+  showInvalidShortCode(code);
+  return false;
+}
+function attemptedShortCode(str){
+  var m = String(str||"").match(/\/r\/([^\/?#\s]+)/i);
+  if(!m) return null;
+  try{ return decodeURIComponent(m[1]).toUpperCase(); }catch(e){ return m[1].toUpperCase(); }
+}
 function rowToRegistry(row){
   return { id: row.id, backendId: row.id, shortCode: row.short_code || "",
     parents: row.parents, due: row.due_date || "", baby: row.baby || "",
@@ -1503,7 +1537,7 @@ async function loadShortCode(code){
 }
 function shortCodeFromString(str){
   var m = String(str||"").match(/\/r\/([A-Za-z0-9]{6})(?:[/?#\s]|$)/) ||
-          String(str||"").match(/#\/r\/([A-Za-z0-9]{6})/);
+          String(str||"").match(/#\/r\/([A-Za-z0-9]{6})(?:[/?#\s]|$)/);
   return m ? m[1].toUpperCase() : null;
 }
 
@@ -1779,6 +1813,21 @@ function renderThanks(){
 function updateShareLinks(){
   var url = shareUrl();
   var r = state.registry;
+  if(r && r.shortCode){
+    $("shareHint").innerHTML = "Anyone who opens this <b>short link</b> sees your registry \u2014 no account needed. Changes and purchases update the same list for everyone.";
+    $("shareStepGuest").innerHTML = "<b>Guests tap \u201cMark as purchased\u201d</b> \u2014 the registry updates right away for everyone.";
+    $("shareStepParent").innerHTML = "<b>Parents:</b> sign in anytime, on any device, to see purchases and update your list.";
+    $("sharingHint").innerHTML = "Your list is saved to your Baby Central registry account, so the <b>same short link always shows the latest list</b>. For in-store purchases, our team can help mark items too \u2014 call <a href=\"tel:+17183722229\" target=\"_top\">718-372-2229</a>.";
+    $("guestStepMark").textContent = "Tap \u201cMark as purchased\u201d \u2014 the parents' list updates right away.";
+    $("guestShippingMark").innerHTML = "After buying, tap <b>\u201cMark as purchased\u201d</b> on the gift so the list updates right away and nobody buys it twice.";
+  } else if(r){
+    $("shareHint").innerHTML = "This link <b>contains your whole list</b> \u2014 names, due date, every item and what's already purchased. Anyone who opens it sees the registry, no account needed.";
+    $("shareStepGuest").innerHTML = "<b>Guests send the updated link back</b> to the parents \u2014 that newest link is the up-to-date list.";
+    $("shareStepParent").innerHTML = "<b>Parents:</b> open the updated link and tap <b>\u201cSave this list on my device\u201d</b> so your saved copy matches.";
+    $("sharingHint").innerHTML = "For this older link, the <b>newest link is always the truth</b>. If two guests shop at the same time from an older link, a quick text to the parents keeps everyone in sync. For in-store purchases, our team can help mark items too \u2014 call <a href=\"tel:+17183722229\" target=\"_top\">718-372-2229</a>.";
+    $("guestStepMark").textContent = "Tap \u201cMark as purchased,\u201d then send the updated link back to the parents.";
+    $("guestShippingMark").innerHTML = "After buying, tap <b>\u201cMark as purchased\u201d</b> on the gift and send the updated link back to the parents so nobody buys it twice.";
+  }
   $("shareLink").value = url;
   var msg = "🎁 You're invited to shop " + r.parents + "'s baby registry at Baby Central Brooklyn!" +
             (r.due ? " Baby due " + fmtDate(r.due) + "." : "") +
@@ -1792,6 +1841,15 @@ function updateShareLinks(){
 
 function showUpdatedLink(){
   var url = shareUrl();
+  if(state.registry && state.registry.shortCode){
+    $("updatedTitle").textContent = "✅ Thank you! You're all set";
+    $("updatedText").innerHTML = "Your gift is marked purchased and the parents' list is already updated. You can keep this <b>same short link</b> if you want to shop again.";
+    $("copyUpdated").textContent = "📋 Copy registry link";
+  } else {
+    $("updatedTitle").textContent = "✅ Thank you! One last step";
+    $("updatedText").innerHTML = "Send this <b>updated link</b> back to the parents so their list shows your gift as purchased and nobody buys it twice.";
+    $("copyUpdated").textContent = "📋 Copy updated link";
+  }
   $("updatedLink").value = url;
   var msg = "🎁 I bought a gift from " + state.registry.parents + "'s Baby Central registry and marked it purchased. Here's the updated registry link: " + url;
   $("smsUpdated").href = "sms:?&body=" + encodeURIComponent(msg);
@@ -2415,7 +2473,7 @@ $("findForm").addEventListener("submit", async function(e){
 });
 $("findResults").addEventListener("click", function(e){
   var bc = e.target.closest("button[data-find-code]");
-  if(bc){ loadShortCode(bc.dataset.findCode); return; }
+  if(bc){ openShortCodeOrExplain(bc.dataset.findCode); return; }
   var b = e.target.closest("button[data-find-open]"); if(!b) return;
   var found = loadSaved().filter(function(r){ return r.id===b.dataset.findOpen; })[0];
   if(found){
@@ -2663,16 +2721,21 @@ async function openPastedRegistryLink(inputId, errorId){
   var raw = $(inputId || "openLinkInput").value.trim();
   var err = $(errorId || "openLinkError");
   err.classList.remove("show");
-  var short = shortCodeFromString(raw);
-  if(short && backendOn()){
-    if(await loadShortCode(short)) return;
-    err.textContent = "We couldn't find that registry link. Check it and paste the whole link again.";
+  var short = shortCodeFromString(raw) || (/^[A-Za-z0-9]{6}$/.test(raw) ? raw.toUpperCase() : null);
+  if(short){
+    if(backendOn() && await loadShortCode(short)) return;
+    err.textContent = invalidShortCodeMessage(short);
+    err.classList.add("show"); return;
+  }
+  var attempted = attemptedShortCode(raw);
+  if(attempted){
+    err.textContent = invalidShortCodeMessage(attempted);
     err.classList.add("show"); return;
   }
   var code = registryCodeFromString(raw);
   var shared = code ? decodeRegistry(code) : null;
   if(!shared){
-    err.textContent = "That doesn't look like a Baby Central registry link. Paste the whole link the parents sent you, including everything after the #.";
+    err.textContent = "That doesn't look like a Baby Central registry link. Paste the whole short link the parents sent you (it ends with /r/ plus a 6-character code), or search by their names above.";
     err.classList.add("show");
     return;
   }
@@ -2770,9 +2833,13 @@ $("printBtn").addEventListener("click", function(){
       the hero is the way in, and guests can paste a share link in
       the create/open card. */
 function boot(){
+  refreshBackendHints();
   var bootShort = shortCodeFromString(window.location.pathname) ||
                   shortCodeFromString(window.location.hash);
-  if(bootShort && backendOn()){ loadShortCode(bootShort); return; }
+  if(bootShort){ openShortCodeOrExplain(bootShort); return; }
+  var bootAttempted = attemptedShortCode(window.location.pathname) ||
+                      attemptedShortCode(window.location.hash);
+  if(bootAttempted){ showInvalidShortCode(bootAttempted); return; }
   state.pendingProduct = parseIncomingProduct();
   state.incomingAuto = !!state.pendingProduct;
   if(!state.pendingProduct){
@@ -2862,6 +2929,10 @@ window.addEventListener("hashchange", function(){
   if(h === "#find"){ showFind(); return; }
   if(h === "#how"){ showHow(); return; }
   if(h === "#signin"){ showSignin(); return; }
+  var hashShort = shortCodeFromString(h);
+  if(hashShort){ openShortCodeOrExplain(hashShort); return; }
+  var hashAttempted = attemptedShortCode(h);
+  if(hashAttempted){ showInvalidShortCode(hashAttempted); return; }
   handleLateLinkInfo(null);
 });
 window.addEventListener("message", function(e){
@@ -2870,6 +2941,8 @@ window.addEventListener("message", function(e){
     : (data && typeof data === "object" && typeof data.hash === "string") ? data.hash
     : (data && typeof data === "object" && typeof data.url === "string") ? data.url
     : "";
+  var msgShort = shortCodeFromString(str);
+  if(msgShort){ openShortCodeOrExplain(msgShort); return; }
   if(str && (/product(_url)?=/.test(str) || registryCodeFromString(str))) handleLateLinkInfo(str);
 });
 var pollCount = 0;
