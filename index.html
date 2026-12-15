@@ -372,6 +372,37 @@ body.show-find .signup-intro,body.show-find .signin-intro,body.show-find #create
 .find-result .btn{width:100%}
 .find-paste{margin-top:18px;border-top:2px dashed var(--line);padding-top:6px}
 @media(max-width:760px){.find-intro h2{font-size:29px}.registry-nav a,.registry-nav button{padding:8px 12px;font-size:13.5px}}
+
+/* How It Works v6 (Dec 15, 2026): approved sample — 4 steps, delivery
+   banner, create/book buttons. Toggles like signup/sign-in/find;
+   direct link registry.mystrollers.com/#how */
+body:not(.show-how) #howPage{display:none!important}
+body.show-how #create,body.show-how #pasteBox,body.show-how .grid,body.show-how .bottombar,body.show-how #incoming{display:none!important}
+body.show-how .wrap{max-width:1180px}
+.how-page{margin-top:16px;text-align:center;position:relative}
+.how-page h2:focus{outline:none}
+.how-page h2{font-size:clamp(34px,5vw,52px);margin:4px 0 8px;color:var(--ink)}
+.how-sub{font-size:18px;color:var(--muted);font-weight:700;margin:0 0 26px}
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center}
+.how-card{background:#fff;border:2px solid var(--line);border-radius:24px;padding:28px 20px 24px;box-shadow:0 10px 28px rgba(23,50,58,.06)}
+.how-num{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 18px;border-radius:50%;font-family:"Baloo 2","Nunito",sans-serif;font-size:36px;font-weight:800;color:var(--ink)}
+.how-num.n1{background:var(--pink-soft)} .how-num.n2{background:var(--sage-soft)}
+.how-num.n3{background:var(--teal-soft)} .how-num.n4{background:var(--orange-soft)}
+.how-card h3{font-size:22px;margin:0 0 8px}
+.how-card p{color:var(--muted);font-weight:700;margin:0}
+.how-delivery{background:var(--pink-soft);border-radius:24px;padding:26px 20px;margin:26px 0}
+.how-delivery strong{display:block;font-family:"Baloo 2","Nunito",sans-serif;font-size:clamp(24px,3.4vw,34px);line-height:1.15;color:var(--ink)}
+.how-delivery span{display:block;margin-top:8px;font-size:18px;color:var(--muted);font-weight:700}
+.how-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.how-ctas .btn{min-height:58px;padding:14px 34px;font-size:17px}
+.how-create{background:#dc7fa3;color:#fff}
+.how-create:hover{background:#c65d86}
+.how-book{background:var(--ink);color:#fff}
+.how-book:hover{background:#2c3f47}
+.how-fine{color:var(--muted);font-weight:700;font-size:14px;margin:26px auto 6px;max-width:900px}
+.how-address{color:var(--muted);font-weight:800;margin:0}
+@media(max-width:900px){.how-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.how-grid{grid-template-columns:1fr}.how-ctas .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -411,6 +442,7 @@ body.show-find .signup-intro,body.show-find .signin-intro,body.show-find #create
     <nav class="registry-nav" aria-label="Registry">
       <button type="button" id="navCreate">Create Registry</button>
       <button type="button" id="navFind">Find a Registry</button>
+      <button type="button" id="navHow">How It Works</button>
       <button type="button" id="navChecklist">Checklist</button>
       <a href="https://calendar.app.google/F56jQR37LPjN9wLz9" target="_blank" rel="noopener">Book a Consult</a>
       <button type="button" id="navSignIn">Sign In</button>
@@ -532,6 +564,30 @@ body.show-find .signup-intro,body.show-find .signin-intro,body.show-find #create
         <div class="error" id="openLinkError"></div>
         <p class="hint">Use this if a registry link opened this page but the family's list didn't show up.</p>
       </section>
+
+
+  <!-- HOW IT WORKS -->
+  <section class="how-page" id="howPage" aria-label="How the Baby Central registry works">
+    <div class="signup-eyebrow">How It Works</div>
+    <h2 tabindex="-1" id="howTitle">Your registry, made simple</h2>
+    <p class="how-sub">Create it in minutes. Share it with everyone.</p>
+    <div class="how-grid">
+      <div class="how-card"><div class="how-num n1">1</div><h3>Book a free consult</h3><p>30 min in store. We help you build your list.</p></div>
+      <div class="how-card"><div class="how-num n2">2</div><h3>Add gifts you love</h3><p>In store or online — tap Add to Baby Registry.</p></div>
+      <div class="how-card"><div class="how-num n3">3</div><h3>Share one easy link</h3><p>Text or email it to family and friends.</p></div>
+      <div class="how-card"><div class="how-num n4">4</div><h3>Get 10% to finish</h3><p>10% completion discount* on what's left.</p></div>
+    </div>
+    <div class="how-delivery">
+      <strong>Baby gear delivered &amp; assembled FREE</strong>
+      <span>Furniture delivery &amp; assembly $149</span>
+    </div>
+    <div class="how-ctas">
+      <button class="btn how-create" type="button" id="howCreate">Create My Registry</button>
+      <a class="btn how-book" href="https://calendar.app.google/F56jQR37LPjN9wLz9" target="_blank" rel="noopener">Book Free Consult</a>
+    </div>
+    <p class="how-fine">*One completion order, 30 days before to 90 days after your due date. Excludes sale/floor samples, gift cards, and furniture delivery &amp; assembly.</p>
+    <p class="how-address">Baby Central &nbsp;•&nbsp; 2436 McDonald Ave, Brooklyn &nbsp;•&nbsp; 718-372-2229</p>
+  </section>
 
   <!-- ADD BY PASTING A PRODUCT LINK — always works, even when the
        product info doesn't make it through the link from mystrollers.com -->
@@ -1154,6 +1210,7 @@ function setRegistry(r, opts){
   document.body.classList.remove("show-signup");
   document.body.classList.remove("show-signin");
   document.body.classList.remove("show-find");
+  document.body.classList.remove("show-how");
   document.body.classList.remove("show-saved");
   state.fromSharedLink = !!opts.fromSharedLink;
   state.mode = opts.mode || (opts.fromSharedLink ? "guest" : "parent");
@@ -1506,6 +1563,7 @@ $("openSaved").addEventListener("click", function(){
 function showSignin(){
   document.body.classList.remove("show-signup");
   document.body.classList.remove("show-find");
+  document.body.classList.remove("show-how");
   document.body.classList.remove("show-saved");
   document.body.classList.add("show-signin");
   var remembered = "";
@@ -1521,6 +1579,7 @@ function showSignup(){
   document.body.classList.add("show-signup");
   document.body.classList.remove("show-signin");
   document.body.classList.remove("show-find");
+  document.body.classList.remove("show-how");
   document.body.classList.remove("show-saved");
   $("create").scrollIntoView({behavior:"smooth"});
   $("firstName").focus();
@@ -1528,23 +1587,38 @@ function showSignup(){
 function showFind(){
   document.body.classList.remove("show-signin");
   document.body.classList.remove("show-signup");
+  document.body.classList.remove("show-how");
   document.body.classList.remove("show-saved");
   document.body.classList.add("show-find");
   $("create").scrollIntoView({behavior:"smooth"});
   $("findFirstName").focus();
 }
+function showHow(){
+  document.body.classList.remove("show-signup");
+  document.body.classList.remove("show-signin");
+  document.body.classList.remove("show-find");
+  document.body.classList.remove("show-saved");
+  document.body.classList.add("show-how");
+  $("howPage").scrollIntoView({behavior:"smooth"});
+  $("howTitle").focus({preventScroll:true});
+}
 function updateNav(){
   var find = document.body.classList.contains("show-find");
   var signin = document.body.classList.contains("show-signin");
+  var how = document.body.classList.contains("show-how");
   $("navFind").classList.toggle("nav-active", find);
+  $("navHow").classList.toggle("nav-active", how);
   $("navSignIn").classList.toggle("nav-active", signin);
-  $("navCreate").classList.toggle("nav-active", !find && !signin && !document.body.classList.contains("registry-open"));
+  $("navCreate").classList.toggle("nav-active", !find && !signin && !how && !document.body.classList.contains("registry-open"));
 }
 new MutationObserver(updateNav).observe(document.body,{attributes:true,attributeFilter:["class"]});
 $("navCreate").addEventListener("click", function(){ showSignup(); });
 $("navFind").addEventListener("click", function(){ showFind(); });
+$("navHow").addEventListener("click", function(){ showHow(); });
+$("howCreate").addEventListener("click", function(){ showSignup(); });
 $("navSignIn").addEventListener("click", function(){ showSignin(); });
 $("navChecklist").addEventListener("click", function(){
+  document.body.classList.remove("show-how");
   var card = $("checklistCard");
   if(document.body.classList.contains("registry-open") && card.style.display !== "none"){
     card.scrollIntoView({behavior:"smooth"});
@@ -1693,6 +1767,7 @@ $("newRegistryBtn").addEventListener("click", function(){
   $("signupTips").checked=false;
   document.body.classList.remove("show-signin");
   document.body.classList.remove("show-find");
+  document.body.classList.remove("show-how");
   document.body.classList.add("show-signup");
   $("create").scrollIntoView({behavior:"smooth"});
   $("firstName").focus();
@@ -1972,9 +2047,9 @@ function boot(){
   }
   var pageHash = "";
   try{ pageHash = window.location.hash || ""; }catch(e){}
-  if(!state.pendingProduct && (pageHash === "#find" || pageHash === "#signin")){
+  if(!state.pendingProduct && (pageHash === "#find" || pageHash === "#signin" || pageHash === "#how")){
     render(); refreshIncoming();
-    if(pageHash === "#find") showFind(); else showSignin();
+    if(pageHash === "#find") showFind(); else if(pageHash === "#how") showHow(); else showSignin();
     return;
   }
   var saved = loadSaved();
@@ -2037,6 +2112,7 @@ window.addEventListener("hashchange", function(){
   var h = "";
   try{ h = window.location.hash || ""; }catch(e){}
   if(h === "#find"){ showFind(); return; }
+  if(h === "#how"){ showHow(); return; }
   if(h === "#signin"){ showSignin(); return; }
   handleLateLinkInfo(null);
 });
