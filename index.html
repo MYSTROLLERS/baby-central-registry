@@ -1198,7 +1198,7 @@ body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
           <p class="gc-secondary">Prefer a physical card? Call <a href="tel:+17183722229" target="_top">718-372-2229</a>, <a href="sms:+17183722229" target="_top">text the store</a>, or buy in store at 2436 McDonald Ave, Brooklyn.</p>
         </div>
         <div id="guestNameBlock" style="display:none">
-          <label for="guestName">Your name (so the parents can thank you 💌)</label>
+          <label for="guestName">Your name * required (so the parents can thank you 💌)</label>
           <input type="text" id="guestName" placeholder="e.g. Aunt Rachel" autocomplete="name">
         </div>
 
@@ -2685,6 +2685,7 @@ $("items").addEventListener("click", async function(e){
   if(!it) return;
   var act = b.dataset.act;
   if(act==="mark"){
+    if(state.mode==="guest" && !($("guestName").value||"").trim()){ alert("Please add your name first, then tap Mark as purchased."); $("guestNameBlock").scrollIntoView({behavior:"smooth",block:"center"}); $("guestName").focus(); return; }
     it.purchased = true;
     it.by = ($("guestName").value||"").trim();
     if(backendOn() && state.registry.shortCode && state.mode==="guest"){
