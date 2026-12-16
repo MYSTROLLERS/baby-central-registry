@@ -3097,6 +3097,7 @@ function boot(){
     if(pageHash === "#find") showFind(); else if(pageHash === "#how") showHow(); else showSignin();
     return;
   }
+  if(backendOn() && !state.pendingProduct){ sb.auth.getSession().then(async function(r){ if(r.data.session){ await openOrCreateBackendRegistry(r.data.session.user); } }).catch(function(){}); }
   var saved = loadSaved();
   var activeId = null;
   try{ activeId = localStorage.getItem(LS_ACTIVE); }catch(e){}
@@ -3265,7 +3266,8 @@ window.addEventListener("message", async function(event) {
       }
     }
     if (!opened) {
-      var saved = loadSaved();
+      if(backendOn() && !state.pendingProduct){ sb.auth.getSession().then(async function(r){ if(r.data.session){ await openOrCreateBackendRegistry(r.data.session.user); } }).catch(function(){}); }
+  var saved = loadSaved();
       var activeId = null;
       try { activeId = localStorage.getItem(LS_ACTIVE); } catch(e) {}
       var active = saved.filter(function(r){ return r.id === activeId; })[0] || saved[saved.length - 1];
