@@ -1778,7 +1778,7 @@ function renderItems(){
       : '<span class="tag need">Still needed</span>';
     var actions = "";
     var itemLink=isMystrollersLink(it.link)?normalizeMystrollersLink(it.link).link:"";
-    if(it.giftCard && !it.purchased && state.mode==="guest")
+    if(it.giftCard && !it.purchased)
       actions += '<a class="btn btn-buy btn-small" href="https://www.mystrollers.com/buy-gift-card" target="_blank" rel="noopener" aria-label="Buy a '+money(price)+' Baby Central gift card online">🎁 Buy gift card online</a>'+
                  '<a class="btn btn-soft btn-small" href="tel:+17183722229" target="_top">📞 Call store</a>'+
                  '<a class="btn btn-soft btn-small" href="sms:+17183722229?&body='+encodeURIComponent("Hi Baby Central! I'd like to buy a "+money(price)+" gift card for "+state.registry.parents+"'s registry.")+'" target="_top">💬 Text store</a>';
