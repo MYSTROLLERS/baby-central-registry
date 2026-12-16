@@ -919,7 +919,7 @@ body.parent-view .guest-footer{display:none!important}
 body.guest-view #registryCard .item-photo-link{width:100%}
 body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
 .item-photo-link:focus-visible{outline:3px solid var(--pink-dark,#C65D86);outline-offset:3px;border-radius:18px}
-.wrap{max-width:1300px!important;margin:0 auto!important;padding-left:18px!important;padding-right:18px!important;box-sizing:border-box}header.topbar{flex-direction:column!important;align-items:center!important}.registry-nav{justify-content:center!important;width:100%}[class*="ss360"]{--ss360-voice-right:8px}.site-copy form{position:relative!important}.site-copy :not(#ss360-custom-search)>button[aria-label="Search by speech"].ss360-voice-search.ss360-flex.ss360-flex--align-center.ss360-flex--justify-center.ss360-n-button{right:58px!important;left:auto!important}</style>
+.wrap{max-width:1300px!important;margin:0 auto!important;padding-left:18px!important;padding-right:18px!important;box-sizing:border-box}header.topbar{flex-direction:column!important;align-items:center!important}.registry-nav{justify-content:center!important;width:100%}[class*="ss360"]{--ss360-voice-right:8px}.ss360-voice,.ss360-speech,[class*="voice-search"]{right:8px!important;left:auto!important}.site-copy :not(#ss360-custom-search)>button[aria-label="Search by speech"].ss360-voice-search.ss360-flex.ss360-flex--align-center.ss360-flex--justify-center.ss360-n-button{right:58px!important;left:auto!important}.site-copy form{position:relative!important}</style>
 <style>body.embedded .site-copy{display:none!important}</style><script>if(window.self!==window.top)document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("embedded"))</script><link href="https://fonts.googleapis.com/css?family=Nunito%20Sans:400,300,700%7CArimo:300,400,700&display=fallback" rel="stylesheet"><style>.site-copy,.site-copy *{font-family:"Nunito Sans",Arial,sans-serif!important}</style><style>@font-face{font-family:'proxima-icons';src:url(https://cdn.shoplightspeed.com/shops/608968/themes/19313/assets/proxima-icons.woff) format('woff')}
 .bc-ico{font-family:'proxima-icons'!important;font-style:normal}
 .bc-footer .bc-social a{font-family:'proxima-icons'!important;font-size:20px!important;color:#333!important;letter-spacing:0;margin:0 14px}
@@ -1794,7 +1794,7 @@ function renderItems(){
       actions += '<button class="btn-mini btn-edit" type="button" data-act="edit" data-id="'+esc(it.id)+'">Edit</button>'+
                  '<span class="parent-qty">Qty <button type="button" data-act="qty-dec" data-id="'+esc(it.id)+'" aria-label="Decrease quantity">−</button><b>'+qty+'</b><button type="button" data-act="qty-inc" data-id="'+esc(it.id)+'" aria-label="Increase quantity">+</button></span>'+
                  '<button class="btn-mini danger btn-remove" type="button" data-act="delete" data-id="'+esc(it.id)+'">Remove</button>';
-    var photo = it.image
+    var photo = it.giftCard ? '<img class="item-photo" src="/gift-card.jpg" alt="Baby Central Gift Card">' : it.image
       ? '<img class="item-photo" src="'+esc(it.image)+'" alt="" loading="lazy" data-emoji="'+emojiFor(it.name)+'" onerror="var d=document.createElement(\'div\');d.className=\'item-emoji\';d.textContent=this.dataset.emoji;this.replaceWith(d)">'
       : '<div class="item-emoji" aria-hidden="true">'+emojiFor(it.name)+'</div>';
     /* v25: clicking the item image opens the product on mystrollers.com
