@@ -1804,7 +1804,7 @@ function renderItems(){
       photo = '<a class="item-photo-link" href="'+esc(photoHref)+'" target="_blank" rel="noopener" aria-label="View '+esc(it.name)+' on mystrollers.com">'+photo+'</a>';
     return '<li class="item'+(it.purchased?" purchased":"")+'">'+
       '<div class="item-top">'+photo+
-      '<div class="item-main"><div class="item-store">'+(it.giftCard?"Baby Central gift card":itemLink?'<img src="https://cdn.shoplightspeed.com/shops/608968/themes/19313/v/2587/assets/logo.png" alt="Baby Central MyStrollers" style="height:28px;vertical-align:middle">':"Registry gift")+'</div>'+
+      '<div class="item-main"><div class="item-store">'+(it.giftCard?'<img src="/baby-central-logo.png" alt="Baby Central" style="height:28px;vertical-align:middle">':itemLink?'<img src="https://cdn.shoplightspeed.com/shops/608968/themes/19313/v/2587/assets/logo.png" alt="Baby Central MyStrollers" style="height:28px;vertical-align:middle">':"Registry gift")+'</div>'+
       '<div class="item-name">'+esc(it.name)+'</div>'+
       '<div class="item-meta">Qty '+qty+(price?" · "+money(price)+" each":" · price in store / online")+'</div>'+
       '<div class="item-desired"><span>Desired: '+qty+'</span><span>Purchased: '+(it.purchased?qty:0)+'</span></div>'+
