@@ -3264,9 +3264,34 @@ function boot(){
   }
   var pageHash = "";
   try{ pageHash = window.location.hash || ""; }catch(e){}
-  if(!state.pendingProduct && (pageHash === "#find" || pageHash === "#signin" || pageHash === "#how")){
+  /* Bare root -> How It Works first (Mike, Dec 17, 2026: registry root
+     "should go straight to how it works", across the board). Only the
+     plain landing: no hash, no product/auth/reset params (those return
+     earlier or set pendingProduct), and not embedded in the store
+     service page, which keeps its existing behavior. */
+  var pageSearch = "";
+  try{ pageSearch = window.location.search || ""; }catch(e){}
+  var bareRoot = !pageHash &&
+    !/[?&#](product|product_url|return_url|reset|access_token|refresh_token|code|token_hash|r)=/.test(pageSearch) &&
+    window.self === window.top;
+  if(!state.pendingProduct && (bareRoot || pageHash === "#find" || pageHash === "#signin" || pageHash === "#how")){
+    /* Logged-in parent: preload the saved registry (not shown) so the
+       How page button reads "My Registry" and one tap continues. */
+    try{
+      if(hasAuthToken()){
+        var savedHow = loadSaved();
+        var activeHowId = null;
+        try{ activeHowId = localStorage.getItem(LS_ACTIVE); }catch(e){}
+        var activeHow = savedHow.filter(function(r){ return r.id===activeHowId; })[0] || savedHow[savedHow.length-1];
+        if(activeHow && !activeHow.demo){
+          state.registry = activeHow;
+          state.fromSharedLink = false;
+          state.mode = "parent";
+        }
+      }
+    }catch(e){}
     render(); refreshIncoming();
-    if(pageHash === "#find") showFind(); else if(pageHash === "#how") showHow(); else showSignin();
+    if(pageHash === "#find") showFind(); else if(pageHash === "#signin") showSignin(); else showHow();
     return;
   }
   if(backendOn() && !state.pendingProduct){ sb.auth.getSession().then(async function(r){ if(r.data.session){ await openOrCreateBackendRegistry(r.data.session.user); } }).catch(function(){}); }
