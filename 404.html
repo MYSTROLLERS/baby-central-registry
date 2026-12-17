@@ -1661,8 +1661,8 @@ function visibleItems(){
 function render(){
   enrichMissingItems();
   var r = state.registry;
-  var has = !!r;
-  if(state.mode==="parent"&&backendOn()&&!hasAuthToken())state.mode="guest";
+  if(state.mode==="parent"&&backendOn()&&!hasAuthToken()&&!(r&&r.demo))state.mode="guest";
+  var has=!!r;
   document.body.classList.toggle("registry-open", has);
   document.body.classList.toggle("owner-open", has && !state.fromSharedLink);
   document.body.classList.toggle("shared-guest", has && state.fromSharedLink && state.mode!=="parent");
@@ -2658,7 +2658,7 @@ $("newRegistryBtn").addEventListener("click", function(){
 });
 
 /* ---------- Mode / filter / search ---------- */
-$("modeParent").addEventListener("click", function(){ state.mode="parent"; render(); });
+$("modeParent").addEventListener("click",function(){if(backendOn()&&!hasAuthToken()&&!(state.registry&&state.registry.demo)){showSignin();return;}state.mode="parent";render();});
 $("modeGuest").addEventListener("click", function(){ state.mode="guest"; render(); });
 $("filters").addEventListener("click", function(e){
   var b = e.target.closest("button[data-filter]"); if(!b) return;
