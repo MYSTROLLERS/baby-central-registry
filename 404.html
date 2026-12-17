@@ -1933,7 +1933,8 @@ function hasAuthToken(){var k=Object.keys(localStorage).concat(Object.keys(sessi
     else if(state.pendingProduct&&backendOn()&&!hasAuthToken()&&!state.fromSharedLink&&!r.demo)showSignin();
 }
 
-function addItem(data){
+function showAddedOverlay(){var d=$("addedOverlay");if(!d){d=document.createElement("div");d.id="addedOverlay";d.textContent="✓ Added to Baby Registry";d.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;color:#222;padding:22px 30px;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:20px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s";document.body.appendChild(d);}d.style.opacity="1";clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity="0";},1600);}
+  function addItem(data){
   if(backendOn()&&!hasAuthToken()){showSignin();return null;}
   var item = {
     id: uid(), name: data.name, price: Number(data.price)||0, qty: Number(data.qty)||1,
@@ -1941,7 +1942,7 @@ function addItem(data){
     purchased: false, by: "", giftCard: !!data.giftCard
   };
   state.registry.items.push(item);
-  persist(); render();
+  persist(); render();showAddedOverlay();
   return item;
 }
 
