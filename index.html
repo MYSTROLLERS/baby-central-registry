@@ -1665,8 +1665,8 @@ function render(){
   $("modeGuest").classList.toggle("active", !parentMode);
   $("saveShared").style.display = (has && state.fromSharedLink)?"block":"none";
   renderSavedList();
-  if(!has) return;
-  $("guestGiftCard").style.display = r.items.some(function(it){ return it.giftCard; }) ? "none" : "";
+if(!has){$("guestGiftCard").style.display="";return;}
+ $("guestGiftCard").style.display="";
 
   $("regTitle").innerHTML = esc(r.parents) + (r.demo?'<span class="demo-tag">DEMO</span>':"");
   var dueBits = [];
