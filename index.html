@@ -1238,24 +1238,7 @@ body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
         <div class="guest-footer">🚚 Baby gear delivered &amp; assembled FREE &nbsp;•&nbsp; Furniture delivery &amp; assembly $149</div>
       </section>
 
-      <!-- ADD ITEM (parent) -->
-      <section class="card" id="addCard" style="display:none">
-        <h2 id="addTitle">➕ Add items to this registry</h2>
-        <p class="sub">Paste a <b>mystrollers.com</b> product link — the name, picture and price fill in automatically. Only mystrollers.com links can be added.</p>
-        <form id="addForm" novalidate>
-          <label for="itemLink">Mystrollers.com product link *</label>
-          <input type="url" id="itemLink" inputmode="url" autocomplete="off" placeholder="https://www.mystrollers.com/product-name.html" required>
-          <div class="add-preview" id="addPreview" aria-live="polite"></div>
-          <div class="error" id="addError"></div>
-          <div class="success" id="addSuccess"></div>
-          <div class="form-actions">
-            <button class="btn btn-orange" type="submit" id="addBtn">➕ Add to registry</button>
-            <button class="btn btn-ghost" type="button" id="cancelEdit" style="display:none">Cancel edit</button>
-          </div>
-        </form>
-
-      </section>
-
+     
       <!-- THANK-YOU TRACKER (parent) -->
       <section class="card" id="thanksCard" style="display:none">
         <h2>💌 Thank-you tracker</h2>
@@ -1668,7 +1651,7 @@ function render(){
   $("newRegistryBtn").style.display = has?"inline-flex":"none";
   var parentMode = state.mode==="parent";
   $("regEyebrow").textContent = parentMode ? "Parent view" : "My Registry";
-  $("addCard").style.display = (has && parentMode)?"block":"none";
+  if($("addCard"))$("addCard").style.display = (has && parentMode)?"block":"none";
   $("checklistCard").style.display = (has && parentMode)?"block":"none";
   if(state.checklistRegistryId !== (has ? r.id : null)){
     state.checklistRegistryId = has ? r.id : null;
@@ -2832,9 +2815,9 @@ function resetAddForm(){
   $("cancelEdit").style.display = "none";
   $("addError").classList.remove("show");
 }
-$("cancelEdit").addEventListener("click", resetAddForm);
+if($("cancelEdit"))$("cancelEdit").addEventListener("click", resetAddForm);
 
-$("itemLink").addEventListener("input", function(){
+if($("itemLink"))$("itemLink").addEventListener("input", function(){
   $("addError").classList.remove("show");
   var checked = normalizeMystrollersLink(this.value);
   clearTimeout(addPreviewTimer);
@@ -2847,7 +2830,7 @@ $("itemLink").addEventListener("input", function(){
   }, 450);
 });
 
-$("addForm").addEventListener("submit", async function(e){
+if($("addForm"))$("addForm").addEventListener("submit", async function(e){
   e.preventDefault();
   if(!state.registry) return;
   var err = $("addError");
