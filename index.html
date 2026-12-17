@@ -278,13 +278,14 @@ body:not(.registry-open) .grid,
 body:not(.registry-open) .bottombar{display:none!important}
 .steps,.hero-info{display:none!important}
 .side>.card:not(#shareCard):not(#checklistCard){display:none!important}
-body.registry-open:not(.show-signup):not(.show-find) #create{display:none!important}
+body.registry-open:not(.show-signup):not(.show-signin):not(.show-find) #create{display:none!important}
 body:not(.show-saved) #savedBlock{display:none!important}
 body:not(.show-saved) #create>label[for="openLinkInput"],
 body:not(.show-saved) #create>.open-link-row,
 body:not(.show-saved) #create>.hint{display:none!important}
 #create .form-actions{display:none!important}
 body.show-signup .grid,body.show-signup .bottombar,body.show-signup #incoming{display:none!important}
+  body.show-signin .grid,body.show-signin .bottombar,body.show-signin #incoming{display:none!important}
 
 /* Sign-in page v3 (Dec 15, 2026): approved sample — Welcome back intro
    + email/password card. Toggles with signup inside #create; only one
@@ -1899,6 +1900,7 @@ function copyText(text, doneEl){
   render();
   refreshIncoming();
     if(state.pendingProduct&&state.mode==="parent")addPendingProduct();
+    else if(state.pendingProduct&&backendOn()&&!hasAuthToken()&&!state.fromSharedLink&&!r.demo)showSignin();
 }
 
 function addItem(data){
