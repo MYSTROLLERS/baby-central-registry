@@ -3282,7 +3282,7 @@ window.addEventListener("message", async function(event) {
         state.incomingStatus = "pending";
         setRegistry(active, {mode:"parent"});
         addPendingProduct();
-        opened = true;
+        opened = state.incomingStatus!=="pending";
       }
     }
     if (!opened || !state.registry) {
