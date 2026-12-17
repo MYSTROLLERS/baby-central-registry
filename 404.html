@@ -1333,6 +1333,33 @@ body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
     <button class="btn btn-teal" id="bottomShare" type="button">🔗 Share link</button>
   </div>
 </div>
+<script>
+/* Standalone Add-items fallback: works even if the main script fails. */
+(function(){
+  function ok(raw){try{var u=new URL(String(raw||""));
+    if(u.protocol!=="https:")return "";
+    var h=u.hostname.toLowerCase();
+    if(h!=="www.mystrollers.com"&&h!=="mystrollers.com"&&h!=="app.mystrollers.com")return "";
+    if(/baby-registry-at-baby-central/i.test(u.pathname))return "";
+    return u.href;}catch(e){return "";}}
+  function param(names){var s=window.location.search+window.location.hash;
+    for(var i=0;i<names.length;i++){var m=s.match(new RegExp("[#?&]"+names[i]+"=([^&]+)"));
+      if(m){try{return decodeURIComponent(m[1].replace(/\+/g," "));}catch(e){return m[1];}}}
+    return "";}
+  function target(){
+    var u=ok(param(["return_url","returnUrl","return"])); if(u)return u;
+    try{var v=JSON.parse(sessionStorage.getItem("babyCentralRegistryReturn.v1")||"null");
+      if(v&&v.url&&Date.now()-(v.ts||0)<12*60*60*1000&&(u=ok(v.url))&&new URL(u).pathname!=="/")return u;}catch(e){}
+    u=ok(param(["product_url","productUrl","url","link"])); if(u)return u;
+    try{var r=document.referrer||"";
+      if(r&&new URL(r).pathname!=="/"&&(u=ok(r)))return u;}catch(e){}
+    return "https://www.mystrollers.com/";}
+  var b=document.getElementById("bottomAdd");
+  if(b)b.addEventListener("click",function(){
+    var u=target();
+    try{window.top.location.href=u;}catch(e){window.location.href=u;}});
+})();
+</script>
 
 <!-- Print sheet -->
 <div class="print-sheet" id="printSheet"></div>
@@ -3036,8 +3063,12 @@ function validStoreReturnUrl(raw){
 function storedReturnUrl(){
   try{
     var v = JSON.parse(sessionStorage.getItem(RETURN_KEY) || "null");
-    if(v && v.url && Date.now() - (v.ts || 0) < 12 * 60 * 60 * 1000)
-      return validStoreReturnUrl(v.url);
+    if(v && v.url && Date.now() - (v.ts || 0) < 12 * 60 * 60 * 1000){
+      var su = validStoreReturnUrl(v.url);
+      // v1 stored the bare homepage (origin-only referrer); ignore it so
+      // the product link can win. Homepage is the final fallback anyway.
+      if(su && new URL(su).pathname !== "/") return su;
+    }
   }catch(e){}
   return "";
 }
@@ -3048,11 +3079,16 @@ function captureReturnUrl(productLink){
       paramFromString(window.location.search + window.location.hash,
                       ["return_url", "returnUrl", "return"]), false));
   }catch(e){}
-  try{ candidates.push(document.referrer || ""); }catch(e){}
   if(productLink) candidates.push(productLink);
   try{
     var p = parseIncomingProduct();
     if(p && p.link) candidates.push(p.link);
+  }catch(e){}
+  // Referrer last, and only with a real path: cross-origin it is usually
+  // just the store origin, which would send them to the homepage.
+  try{
+    var ref = document.referrer || "";
+    if(ref && new URL(ref).pathname !== "/") candidates.push(ref);
   }catch(e){}
   for(var i = 0; i < candidates.length; i++){
     var url = validStoreReturnUrl(candidates[i]);
