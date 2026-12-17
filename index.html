@@ -2383,9 +2383,10 @@ async function signOutParent(){
   btn.disabled = true;
   btn.textContent = "Signing out…";
   try{
-    if(backendOn()) await sb.auth.signOut();
+    if(backendOn())await Promise.race([sb.auth.signOut({scope:"local"}),new Promise(function(r){setTimeout(r,1200)})]);
   }catch(e){ /* still close the parent view on this device */ }
   Object.keys(localStorage).filter(function(k){return(k.indexOf("sb-")===0&&k.indexOf("-auth-token")>-1)}).forEach(function(k){localStorage.removeItem(k)});
+  Object.keys(sessionStorage).filter(function(k){return(k.indexOf("sb-")===0&&k.indexOf("-auth-token")>-1)}).forEach(function(k){sessionStorage.removeItem(k)});
   state.registry = null;
   state.mode = "parent";
   state.fromSharedLink = false;
@@ -2407,6 +2408,7 @@ async function signOutParent(){
   done.classList.add("show");
   btn.disabled = false;
   btn.textContent = "Sign out";
+  window.location.replace(window.location.pathname+"#signin");window.location.reload();
 }
 $("parentSignOutBtn").addEventListener("click", signOutParent);
 $("signupSignIn").addEventListener("click", function(e){
