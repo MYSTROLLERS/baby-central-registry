@@ -2162,7 +2162,7 @@ function refreshIncoming(){
     $("incomingAdd").style.display = "inline-flex";
     $("incomingAdd").textContent = "➕ Add to " + parents + "'s registry";
     // Pre-fill the link-only add form too.
-    if(p.link) $("itemLink").value = p.link;
+    if(p.link&&$("itemLink"))$("itemLink").value=p.link;
   } else {
     $("incomingTitle").textContent = "🎁 Almost done — one step left";
     $("incomingMsg").textContent = "You don't have a registry on this device yet. Add your name and we'll create your registry with “" + p.name + "” already on it.";
@@ -2210,7 +2210,7 @@ $("incomingCreateForm").addEventListener("submit", function(e){
 });
 
 function flashAddSuccess(msg){
-  var el = $("addSuccess");
+  var el = $("addSuccess");if(!el)return;
   el.textContent = msg; el.classList.add("show");
   setTimeout(function(){ el.classList.remove("show"); }, 6000);
 }
