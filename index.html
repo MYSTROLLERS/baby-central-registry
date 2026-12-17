@@ -2402,6 +2402,7 @@ async function signOutParent(){
   try{
     if(backendOn()) await sb.auth.signOut();
   }catch(e){ /* still close the parent view on this device */ }
+  Object.keys(localStorage).filter(function(k){return(k.indexOf("sb-")===0&&k.indexOf("-auth-token")>-1)}).forEach(function(k){localStorage.removeItem(k)});
   state.registry = null;
   state.mode = "parent";
   state.fromSharedLink = false;
