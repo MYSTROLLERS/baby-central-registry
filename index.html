@@ -1735,7 +1735,7 @@ function renderItems(){
             ? "Add items with the form below, or use “Add to Registry” on any mystrollers.com product page."
             : "The parents haven't added gifts yet — check back soon, or call us at 718-372-2229.")
         : "Try a different search or filter.")+"</p>"+
-      (noItemsAtAll && state.mode==="parent" ? '<a class="btn btn-orange" href="https://www.mystrollers.com/" target="_blank" rel="noopener">➕ Add your first item</a>' : "");
+      (noItemsAtAll && state.mode==="parent" ? '<a class="btn btn-orange" href="'+esc(addItemsReturnUrl())+'">➕ Add your first item</a>' : "");
     return;
   }
   empty.style.display = "none";
@@ -1927,7 +1927,7 @@ function showAddedOverlay(){var d=$("addedOverlay");if(!d){d=document.createElem
    known keys instead of blindly splitting on "&":
      #product=Doona Canopy With Shoulder Pads ONLY&product_url=https://www.mystrollers.com/doona-canopy-with-shoulder-pads-only.html
    product_url, when last, takes the whole rest of the string. */
-var INCOMING_KEYS = ["product_image","productImage","product_url","productUrl","product","price","image","photo","img","add","item","name","title","url","link"];
+var INCOMING_KEYS = ["product_image","productImage","product_url","productUrl","return_url","returnUrl","product","price","image","photo","img","add","item","name","title","url","link"];
 function decodeLoose(v, plusAsSpace){
   v = String(v||"").trim();
   if(plusAsSpace) v = v.replace(/\+/g, " ");
@@ -2983,11 +2983,75 @@ $("saveShared").addEventListener("click", function(){
   $("savedSharedMsg").classList.add("show");
   setTimeout(function(){ $("savedSharedMsg").classList.remove("show"); }, 5000);
 });
-$("bottomAdd").addEventListener("click", function(){
-  state.mode = "parent"; render();
-  $("addCard").scrollIntoView({behavior:"smooth"});
-  setTimeout(function(){ $("itemLink").focus({preventScroll:true}); }, 450);
-});
+/* ---------- Add items: back to the original store page ----------
+   "+ Add items" (and "+ Add a Gift") send the parent back to the
+   mystrollers.com page they came from, so they can keep shopping and
+   tap Add to Registry there. The origin is captured on arrival —
+   an explicit return_url param first, then the referrer (the exact
+   category/product page they were browsing), then the incoming
+   product link — and kept in sessionStorage so sign-in, the
+   auto-add URL cleanup, and reloads don't lose it. Someone who
+   arrived directly (no store page) goes to the store homepage. */
+var RETURN_KEY = "babyCentralRegistryReturn.v1";
+function validStoreReturnUrl(raw){
+  try{
+    var u = new URL(String(raw || ""));
+    if(u.protocol !== "https:") return "";
+    var h = u.hostname.toLowerCase();
+    if(h !== "www.mystrollers.com" && h !== "mystrollers.com" &&
+       h !== "app.mystrollers.com") return "";
+    // The embedded registry service page is this page, not a shop page.
+    if(/baby-registry-at-baby-central/i.test(u.pathname)) return "";
+    return u.href;
+  }catch(e){ return ""; }
+}
+function storedReturnUrl(){
+  try{
+    var v = JSON.parse(sessionStorage.getItem(RETURN_KEY) || "null");
+    if(v && v.url && Date.now() - (v.ts || 0) < 12 * 60 * 60 * 1000)
+      return validStoreReturnUrl(v.url);
+  }catch(e){}
+  return "";
+}
+function captureReturnUrl(productLink){
+  var candidates = [];
+  try{
+    candidates.push(decodeLoose(
+      paramFromString(window.location.search + window.location.hash,
+                      ["return_url", "returnUrl", "return"]), false));
+  }catch(e){}
+  try{ candidates.push(document.referrer || ""); }catch(e){}
+  if(productLink) candidates.push(productLink);
+  try{
+    var p = parseIncomingProduct();
+    if(p && p.link) candidates.push(p.link);
+  }catch(e){}
+  for(var i = 0; i < candidates.length; i++){
+    var url = validStoreReturnUrl(candidates[i]);
+    if(url){
+      try{ sessionStorage.setItem(RETURN_KEY,
+             JSON.stringify({url: url, ts: Date.now()})); }catch(e){}
+      return url;
+    }
+  }
+  return storedReturnUrl();
+}
+function addItemsReturnUrl(){
+  return storedReturnUrl() || "https://www.mystrollers.com/";
+}
+function goAddItems(e){
+  if(e && e.preventDefault) e.preventDefault();
+  var url = captureReturnUrl(state.pendingProduct && state.pendingProduct.link) ||
+            addItemsReturnUrl();
+  try{ window.top.location.href = url; }
+  catch(err){ window.location.href = url; }
+}
+captureReturnUrl("");
+$("bottomAdd").addEventListener("click", goAddItems);
+if($("regAddBtn")){
+  $("regAddBtn").href = addItemsReturnUrl();
+  $("regAddBtn").addEventListener("click", goAddItems);
+}
 $("bottomShare").addEventListener("click", function(){
   $("shareCard").scrollIntoView({behavior:"smooth"});
 });
@@ -3103,6 +3167,7 @@ function handleLateLinkInfo(sourceString){
   var code = sourceString ? registryCodeFromString(sourceString) : null;
   var shared = code ? decodeRegistry(code) : registryFromHash();
   if(incoming && (!state.pendingProduct || state.incomingStatus !== "added")){
+    captureReturnUrl(incoming.link);
     state.pendingProduct = incoming;
     state.incomingAuto = true;
     state.incomingStatus = "pending";
