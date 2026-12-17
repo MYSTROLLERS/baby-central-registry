@@ -1661,6 +1661,7 @@ function render(){
   enrichMissingItems();
   var r = state.registry;
   var has = !!r;
+  if(state.mode==="parent"&&backendOn()&&!hasAuthToken())state.mode="guest";
   document.body.classList.toggle("registry-open", has);
   document.body.classList.toggle("owner-open", has && !state.fromSharedLink);
   document.body.classList.toggle("shared-guest", has && state.fromSharedLink && state.mode!=="parent");
@@ -1908,7 +1909,8 @@ function copyText(text, doneEl){
 }
 
 /* ---------- Registry actions ---------- */
-function setRegistry(r, opts){
+function hasAuthToken(){var k=Object.keys(localStorage).concat(Object.keys(sessionStorage)).join(",");return k.indexOf("-auth-token")>-1;}
+  function setRegistry(r, opts){
   opts = opts || {};
   state.registry = r;
   document.body.classList.remove("show-signup");
@@ -1917,7 +1919,7 @@ function setRegistry(r, opts){
   document.body.classList.remove("show-how");
   document.body.classList.remove("show-saved");
   state.fromSharedLink = !!opts.fromSharedLink;
-  state.mode = opts.mode || (opts.fromSharedLink ? "guest" : "parent");
+  state.mode = opts.mode || (opts.fromSharedLink ? "guest" : "parent");if(state.mode==="parent"&&backendOn()&&!hasAuthToken())state.mode="guest";
   state.filter = "all"; state.search = ""; $("search").value = "";
   document.querySelectorAll("#filters button").forEach(function(b){
     b.classList.toggle("active", b.dataset.filter==="all");
@@ -1929,6 +1931,7 @@ function setRegistry(r, opts){
 }
 
 function addItem(data){
+  if(backendOn()&&!hasAuthToken()){showSignin();toast("Sign in to add to your registry.");return null;}
   var item = {
     id: uid(), name: data.name, price: Number(data.price)||0, qty: Number(data.qty)||1,
     link: safeLink(data.link), image: safeLink(data.image), must: !!data.must, group: !!data.group,
@@ -2098,6 +2101,7 @@ function addPendingProduct(){
     state.mode = "parent";
   }
   var item = addItem({name:p.name, link:p.link, price:p.price, image:p.image});
+  if(!item)return false;
   state.incomingStatus = "added";
   state.lastAddedId = item.id;
   cleanIncomingFromUrl();
