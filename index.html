@@ -1491,6 +1491,27 @@ function decodeRegistry(code){
 var SUPABASE_URL = "https://sywoefzcfpeazlfdgltk.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable__eUj9Uep9wGV44cD4-nKsw_tLr5VZrB";
 var sb = null;
+/* Capture recovery credentials before Supabase parses/cleans the URL.
+   Old reset links redirected to /#signin, so tokens could arrive after a
+   second "#" (#signin#access_token=...&type=recovery) and supabase-js
+   never turned them into a session -> updateUser: "Auth session missing!".
+   Parsing every [#?&] segment salvages those already-emailed links. */
+function captureRecoveryAuth(){
+  var out = {};
+  try{
+    String(window.location.href || "").split(/[#?&]/).forEach(function(part){
+      var i = part.indexOf("=");
+      if(i < 1) return;
+      var k = part.slice(0, i), v = part.slice(i + 1);
+      if(["access_token","refresh_token","type","code","token_hash","error","error_code","error_description","reset"].indexOf(k) > -1 && !out[k]){
+        try{ out[k] = decodeURIComponent(v.replace(/\+/g, " ")); }catch(e){ out[k] = v; }
+      }
+    });
+  }catch(e){}
+  return out;
+}
+var recoveryAuth = captureRecoveryAuth();
+var recoverySessionPromise = null;
 try{
   if(/^https:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40 && window.supabase)
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -2249,11 +2270,68 @@ function showReset(){
   render(); refreshIncoming();
   $("create").scrollIntoView({behavior:"smooth"});
   $("resetPassword").focus();
+  if(backendOn()){
+    ensureRecoverySession().then(function(session){
+      if(!session){
+        var err=$("resetError");
+        err.textContent=recoveryLinkProblem();
+        err.classList.add("show");
+      }
+    }).catch(function(){
+      var err=$("resetError");
+      err.textContent=recoveryLinkProblem();
+      err.classList.add("show");
+    });
+  }
 }
 function authHashType(){
   var h=window.location.hash||"", q=window.location.search||"";
   var m=(h+"&"+q).match(/[#?&]type=([^&]+)/);
   return m?decodeURIComponent(m[1]):"";
+}
+
+async function ensureRecoverySession(){
+  if(!backendOn()) return null;
+  if(recoverySessionPromise) return recoverySessionPromise;
+  recoverySessionPromise = (async function(){
+    var fresh = captureRecoveryAuth();
+    if(fresh.access_token || fresh.code || fresh.token_hash) recoveryAuth = fresh;
+    var r = null;
+    if(recoveryAuth.access_token && recoveryAuth.refresh_token){
+      r = await sb.auth.setSession({access_token:recoveryAuth.access_token, refresh_token:recoveryAuth.refresh_token});
+    } else if(recoveryAuth.token_hash){
+      r = await sb.auth.verifyOtp({token_hash:recoveryAuth.token_hash, type:"recovery"});
+    } else if(recoveryAuth.code && (recoveryAuth.type === "recovery" || recoveryAuth.reset)){
+      r = await sb.auth.exchangeCodeForSession(recoveryAuth.code);
+    } else {
+      r = await sb.auth.getSession();
+    }
+    if(r && r.error) throw r.error;
+    var session = r && r.data ? r.data.session : null;
+    if(!session){
+      var g = await sb.auth.getSession();
+      session = g && g.data ? g.data.session : null;
+    }
+    if(session){
+      /* Tokens are now stored as a real session; scrub them from the URL. */
+      try{ history.replaceState(null, "", window.location.pathname); }catch(e){}
+    }
+    return session;
+  })();
+  try{
+    var s = await recoverySessionPromise;
+    if(!s) recoverySessionPromise = null;
+    return s;
+  }catch(e){
+    recoverySessionPromise = null;
+    throw e;
+  }
+}
+function recoveryLinkProblem(){
+  if(recoveryAuth.error || recoveryAuth.error_code){
+    return "That reset link has expired or was already used. Go back to Sign in, tap Forgot password, and use the newest email link.";
+  }
+  return "That reset link has expired or was already used. Go back to Sign in, tap Forgot password, and use the newest email link.";
 }
 
 /* ---------- Create / open / demo ---------- */
@@ -2463,7 +2541,7 @@ $("signinForgot").addEventListener("click", function(e){
       err.textContent = "Add your email above first, then tap Forgot password.";
       err.classList.add("show"); $("signinEmail").focus(); return;
     }
-    sb.auth.resetPasswordForEmail(em, {redirectTo:"https://registry.mystrollers.com/#signin"});
+    sb.auth.resetPasswordForEmail(em, {redirectTo:"https://registry.mystrollers.com/?reset=1"});
     err.textContent = "Check your email for a password-reset link.";
     err.classList.add("show"); return;
   }
@@ -2547,13 +2625,19 @@ $("resetForm").addEventListener("submit", async function(e){
   if(!backendOn()) return fail("Password reset isn't available right now.");
   try{
     $("resetBtn").disabled=true;
+    var session=await ensureRecoverySession();
+    if(!session) return fail(recoveryLinkProblem(),"resetPassword");
     var up=await sb.auth.updateUser({password:p1});
     if(up.error) throw up.error;
     $("resetPassword").value="";$("resetPassword2").value="";
     history.replaceState(null,"",window.location.pathname);
     var opened=await openOrCreateBackendRegistry(up.data.user);
     if(!opened){showSignup();var ce=$("createError");ce.textContent="Password saved. Finish these details to create your registry.";ce.classList.add("show");}
-  }catch(e5){return fail(e5.message||"We couldn't save that password. Request a new reset link and try again.","resetPassword");}
+  }catch(e5){
+    var msg=(e5 && e5.message) || "";
+    if(/auth session missing|session.*missing|jwt|token.*expired|invalid.*token/i.test(msg)) msg=recoveryLinkProblem();
+    return fail(msg||"We couldn't save that password. Request a new reset link and try again.","resetPassword");
+  }
   finally{$("resetBtn").disabled=false;}
 });
 
@@ -3140,6 +3224,12 @@ $("printBtn").addEventListener("click", function(){
 function boot(){
   refreshBackendHints();
   var authType=authHashType();
+  if(backendOn() && (recoveryAuth.error || recoveryAuth.error_code) && authType!=="recovery"){
+    render(); refreshIncoming(); showSignin();
+    var se=$("signinError"); se.textContent=recoveryLinkProblem(); se.classList.add("show");
+    try{ history.replaceState(null,"",window.location.pathname); }catch(e){}
+    return;
+  }
   if(backendOn() && authType==="recovery"){ showReset(); return; }
   if(backendOn() && (authType==="signup" || authType==="magiclink")){
     sb.auth.getSession().then(async function(r){
