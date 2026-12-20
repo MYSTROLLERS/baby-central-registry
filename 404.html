@@ -278,14 +278,13 @@ body:not(.registry-open) .grid,
 body:not(.registry-open) .bottombar{display:none!important}
 .steps,.hero-info{display:none!important}
 .side>.card:not(#shareCard):not(#checklistCard){display:none!important}
-body.registry-open:not(.show-signup):not(.show-signin):not(.show-find) #create{display:none!important}
+body.registry-open:not(.show-signup) #create{display:none!important}
 body:not(.show-saved) #savedBlock{display:none!important}
 body:not(.show-saved) #create>label[for="openLinkInput"],
 body:not(.show-saved) #create>.open-link-row,
 body:not(.show-saved) #create>.hint{display:none!important}
 #create .form-actions{display:none!important}
 body.show-signup .grid,body.show-signup .bottombar,body.show-signup #incoming{display:none!important}
-  body.show-signin .grid,body.show-signin .bottombar,body.show-signin #incoming{display:none!important}
 
 /* Sign-in page v3 (Dec 15, 2026): approved sample — Welcome back intro
    + email/password card. Toggles with signup inside #create; only one
@@ -970,7 +969,7 @@ body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
       <button type="button" id="navCreate">Create Registry</button>
       <button type="button" id="navFind">Find a Registry</button>
       <button type="button" id="navHow">How It Works</button>
-      <a href="https://calendar.app.google/ZkfjP6wPMfbcATPo6" target="_blank" rel="noopener">Book a Consult</a>
+      <a href="https://calendly.com/babycentral" target="_blank" rel="noopener">Book a Consult</a>
       <button type="button" id="navSignIn">Sign In</button>
     </nav>
   </header>
@@ -1114,7 +1113,7 @@ body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
     </div>
     <div class="how-ctas">
       <button class="btn how-create" type="button" id="howCreate">Create My Registry</button>
-      <a class="btn how-book" href="https://calendar.app.google/ZkfjP6wPMfbcATPo6" target="_blank" rel="noopener">Book Free Consult</a>
+      <a class="btn how-book" href="https://calendly.com/babycentral" target="_blank" rel="noopener">Book Free Consult</a>
     </div>
     <p class="how-fine">*One completion order, 30 days before to 90 days after your due date. Excludes sale/floor samples, gift cards, and furniture delivery &amp; assembly.</p>
     <p class="how-address">Baby Central &nbsp;•&nbsp; 2436 McDonald Ave, Brooklyn &nbsp;•&nbsp; 718-372-2229</p>
@@ -1333,33 +1332,6 @@ body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
     <button class="btn btn-teal" id="bottomShare" type="button">🔗 Share link</button>
   </div>
 </div>
-<script>
-/* Standalone Add-items fallback: works even if the main script fails. */
-(function(){
-  function ok(raw){try{var u=new URL(String(raw||""));
-    if(u.protocol!=="https:")return "";
-    var h=u.hostname.toLowerCase();
-    if(h!=="www.mystrollers.com"&&h!=="mystrollers.com"&&h!=="app.mystrollers.com")return "";
-    if(/baby-registry-at-baby-central/i.test(u.pathname))return "";
-    return u.href;}catch(e){return "";}}
-  function param(names){var s=window.location.search+window.location.hash;
-    for(var i=0;i<names.length;i++){var m=s.match(new RegExp("[#?&]"+names[i]+"=([^&]+)"));
-      if(m){try{return decodeURIComponent(m[1].replace(/\+/g," "));}catch(e){return m[1];}}}
-    return "";}
-  function target(){
-    var u=ok(param(["return_url","returnUrl","return"])); if(u)return u;
-    try{var v=JSON.parse(sessionStorage.getItem("babyCentralRegistryReturn.v1")||"null");
-      if(v&&v.url&&Date.now()-(v.ts||0)<12*60*60*1000&&(u=ok(v.url))&&new URL(u).pathname!=="/")return u;}catch(e){}
-    u=ok(param(["product_url","productUrl","url","link"])); if(u)return u;
-    try{var r=document.referrer||"";
-      if(r&&new URL(r).pathname!=="/"&&(u=ok(r)))return u;}catch(e){}
-    return "https://www.mystrollers.com/";}
-  var b=document.getElementById("bottomAdd");
-  if(b)b.addEventListener("click",function(){
-    var u=target();
-    try{window.top.location.href=u;}catch(e){window.location.href=u;}});
-})();
-</script>
 
 <!-- Print sheet -->
 <div class="print-sheet" id="printSheet"></div>
@@ -1521,32 +1493,29 @@ function decodeRegistry(code){
 var SUPABASE_URL = "https://sywoefzcfpeazlfdgltk.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable__eUj9Uep9wGV44cD4-nKsw_tLr5VZrB";
 var sb = null;
-/* Capture recovery credentials before Supabase parses/cleans the URL.
-   Old reset links redirected to /#signin, so tokens could arrive after a
-   second "#" (#signin#access_token=...&type=recovery) and supabase-js
-   never turned them into a session -> updateUser: "Auth session missing!".
-   Parsing every [#?&] segment salvages those already-emailed links. */
-function captureRecoveryAuth(){
-  var out = {};
-  try{
-    String(window.location.href || "").split(/[#?&]/).forEach(function(part){
-      var i = part.indexOf("=");
-      if(i < 1) return;
-      var k = part.slice(0, i), v = part.slice(i + 1);
-      if(["access_token","refresh_token","type","code","token_hash","error","error_code","error_description","reset"].indexOf(k) > -1 && !out[k]){
-        try{ out[k] = decodeURIComponent(v.replace(/\+/g, " ")); }catch(e){ out[k] = v; }
-      }
-    });
-  }catch(e){}
-  return out;
-}
-var recoveryAuth = captureRecoveryAuth();
-var recoverySessionPromise = null;
 try{
   if(/^https:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40 && window.supabase)
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 }catch(e){ sb = null; }
 function backendOn(){ return !!sb; }
+/* View Registry header button on mystrollers.com: cookie is set only
+   while logged into the registry, cleared on sign out. */
+function setRegistryCookie(on){
+  try{
+    var secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = on
+      ? "bc_registry_started=1; Domain=.mystrollers.com; Path=/; Max-Age=2592000; SameSite=Lax" + secure
+      : "bc_registry_started=; Domain=.mystrollers.com; Path=/; Max-Age=0; SameSite=Lax" + secure;
+  }catch(e){}
+}
+if(sb){
+  sb.auth.onAuthStateChange(function(event, session){
+    setRegistryCookie(!!session);
+  });
+  sb.auth.getSession().then(function(r){
+    setRegistryCookie(!!(r && r.data && r.data.session));
+  }).catch(function(){});
+}
 function refreshBackendHints(){
   if(!backendOn()) return;
   $("signupHint").textContent = "Your account is saved securely with Baby Central, so you can sign in from any device. Your password is never included in your share link.";
@@ -1709,8 +1678,7 @@ function visibleItems(){
 function render(){
   enrichMissingItems();
   var r = state.registry;
-  if(state.mode==="parent"&&backendOn()&&!hasAuthToken()&&!(r&&r.demo))state.mode="guest";
-  var has=!!r;
+  var has = !!r;
   document.body.classList.toggle("registry-open", has);
   document.body.classList.toggle("owner-open", has && !state.fromSharedLink);
   document.body.classList.toggle("shared-guest", has && state.fromSharedLink && state.mode!=="parent");
@@ -1813,7 +1781,7 @@ function renderItems(){
             ? "Add items with the form below, or use “Add to Registry” on any mystrollers.com product page."
             : "The parents haven't added gifts yet — check back soon, or call us at 718-372-2229.")
         : "Try a different search or filter.")+"</p>"+
-      (noItemsAtAll && state.mode==="parent" ? '<a class="btn btn-orange" href="'+esc(addItemsReturnUrl())+'">➕ Add your first item</a>' : "");
+      (noItemsAtAll && state.mode==="parent" ? '<a class="btn btn-orange" href="https://www.mystrollers.com/" target="_blank" rel="noopener">➕ Add your first item</a>' : "");
     return;
   }
   empty.style.display = "none";
@@ -1958,8 +1926,7 @@ function copyText(text, doneEl){
 }
 
 /* ---------- Registry actions ---------- */
-function hasAuthToken(){var k=Object.keys(localStorage).concat(Object.keys(sessionStorage)).join(",");return k.indexOf("-auth-token")>-1;}
-  function setRegistry(r, opts){
+function setRegistry(r, opts){
   opts = opts || {};
   state.registry = r;
   document.body.classList.remove("show-signup");
@@ -1968,7 +1935,7 @@ function hasAuthToken(){var k=Object.keys(localStorage).concat(Object.keys(sessi
   document.body.classList.remove("show-how");
   document.body.classList.remove("show-saved");
   state.fromSharedLink = !!opts.fromSharedLink;
-  state.mode = opts.mode || (opts.fromSharedLink ? "guest" : "parent");if(state.mode==="parent"&&backendOn()&&!hasAuthToken())state.mode="guest";
+  state.mode = opts.mode || (opts.fromSharedLink ? "guest" : "parent");
   state.filter = "all"; state.search = ""; $("search").value = "";
   document.querySelectorAll("#filters button").forEach(function(b){
     b.classList.toggle("active", b.dataset.filter==="all");
@@ -1977,20 +1944,16 @@ function hasAuthToken(){var k=Object.keys(localStorage).concat(Object.keys(sessi
   if(!state.fromSharedLink) persist();
   render();
   refreshIncoming();
-    if(state.pendingProduct&&state.mode==="parent")addPendingProduct();
-    else if(state.pendingProduct&&backendOn()&&!hasAuthToken()&&!state.fromSharedLink&&!r.demo)showSignin();
 }
 
-function showAddedOverlay(){var d=$("addedOverlay");if(!d){d=document.createElement("div");d.id="addedOverlay";d.textContent="✓ Added to Baby Registry";d.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;color:#222;padding:22px 30px;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:20px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s";document.body.appendChild(d);}d.style.opacity="1";clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity="0";},1600);}
-  function addItem(data){
-  if(backendOn()&&!hasAuthToken()){showSignin();return null;}
+function addItem(data){
   var item = {
     id: uid(), name: data.name, price: Number(data.price)||0, qty: Number(data.qty)||1,
     link: safeLink(data.link), image: safeLink(data.image), must: !!data.must, group: !!data.group,
     purchased: false, by: "", giftCard: !!data.giftCard
   };
   state.registry.items.push(item);
-  persist(); render();showAddedOverlay();
+  persist(); render();
   return item;
 }
 
@@ -2006,7 +1969,7 @@ function showAddedOverlay(){var d=$("addedOverlay");if(!d){d=document.createElem
    known keys instead of blindly splitting on "&":
      #product=Doona Canopy With Shoulder Pads ONLY&product_url=https://www.mystrollers.com/doona-canopy-with-shoulder-pads-only.html
    product_url, when last, takes the whole rest of the string. */
-var INCOMING_KEYS = ["product_image","productImage","product_url","productUrl","return_url","returnUrl","product","price","image","photo","img","add","item","name","title","url","link"];
+var INCOMING_KEYS = ["product_image","productImage","product_url","productUrl","product","price","image","photo","img","add","item","name","title","url","link"];
 function decodeLoose(v, plusAsSpace){
   v = String(v||"").trim();
   if(plusAsSpace) v = v.replace(/\+/g, " ");
@@ -2153,7 +2116,6 @@ function addPendingProduct(){
     state.mode = "parent";
   }
   var item = addItem({name:p.name, link:p.link, price:p.price, image:p.image});
-  if(!item)return false;
   state.incomingStatus = "added";
   state.lastAddedId = item.id;
   cleanIncomingFromUrl();
@@ -2168,7 +2130,6 @@ function refreshIncoming(){
   // behind the signup form; creating the registry adds it (createForm)
   // and only then does this banner confirm it.
   if(!p || !state.registry){ box.classList.remove("show"); box.classList.remove("added"); return; }
-  if(/added|already/.test(state.incomingStatus)){box.classList.remove("show");return;}
   box.classList.add("show");
   $("incomingName").textContent = p.name;
   var incImg = $("incomingImage");
@@ -2211,7 +2172,7 @@ function refreshIncoming(){
     $("incomingAdd").style.display = "inline-flex";
     $("incomingAdd").textContent = "➕ Add to " + parents + "'s registry";
     // Pre-fill the link-only add form too.
-    if(p.link&&$("itemLink"))$("itemLink").value=p.link;
+    if(p.link) $("itemLink").value = p.link;
   } else {
     $("incomingTitle").textContent = "🎁 Almost done — one step left";
     $("incomingMsg").textContent = "You don't have a registry on this device yet. Add your name and we'll create your registry with “" + p.name + "” already on it.";
@@ -2259,7 +2220,7 @@ $("incomingCreateForm").addEventListener("submit", function(e){
 });
 
 function flashAddSuccess(msg){
-  var el = $("addSuccess");if(!el)return;
+  var el = $("addSuccess");
   el.textContent = msg; el.classList.add("show");
   setTimeout(function(){ el.classList.remove("show"); }, 6000);
 }
@@ -2301,68 +2262,11 @@ function showReset(){
   render(); refreshIncoming();
   $("create").scrollIntoView({behavior:"smooth"});
   $("resetPassword").focus();
-  if(backendOn()){
-    ensureRecoverySession().then(function(session){
-      if(!session){
-        var err=$("resetError");
-        err.textContent=recoveryLinkProblem();
-        err.classList.add("show");
-      }
-    }).catch(function(){
-      var err=$("resetError");
-      err.textContent=recoveryLinkProblem();
-      err.classList.add("show");
-    });
-  }
 }
 function authHashType(){
   var h=window.location.hash||"", q=window.location.search||"";
   var m=(h+"&"+q).match(/[#?&]type=([^&]+)/);
   return m?decodeURIComponent(m[1]):"";
-}
-
-async function ensureRecoverySession(){
-  if(!backendOn()) return null;
-  if(recoverySessionPromise) return recoverySessionPromise;
-  recoverySessionPromise = (async function(){
-    var fresh = captureRecoveryAuth();
-    if(fresh.access_token || fresh.code || fresh.token_hash) recoveryAuth = fresh;
-    var r = null;
-    if(recoveryAuth.access_token && recoveryAuth.refresh_token){
-      r = await sb.auth.setSession({access_token:recoveryAuth.access_token, refresh_token:recoveryAuth.refresh_token});
-    } else if(recoveryAuth.token_hash){
-      r = await sb.auth.verifyOtp({token_hash:recoveryAuth.token_hash, type:"recovery"});
-    } else if(recoveryAuth.code && (recoveryAuth.type === "recovery" || recoveryAuth.reset)){
-      r = await sb.auth.exchangeCodeForSession(recoveryAuth.code);
-    } else {
-      r = await sb.auth.getSession();
-    }
-    if(r && r.error) throw r.error;
-    var session = r && r.data ? r.data.session : null;
-    if(!session){
-      var g = await sb.auth.getSession();
-      session = g && g.data ? g.data.session : null;
-    }
-    if(session){
-      /* Tokens are now stored as a real session; scrub them from the URL. */
-      try{ history.replaceState(null, "", window.location.pathname); }catch(e){}
-    }
-    return session;
-  })();
-  try{
-    var s = await recoverySessionPromise;
-    if(!s) recoverySessionPromise = null;
-    return s;
-  }catch(e){
-    recoverySessionPromise = null;
-    throw e;
-  }
-}
-function recoveryLinkProblem(){
-  if(recoveryAuth.error || recoveryAuth.error_code){
-    return "That reset link has expired or was already used. Go back to Sign in, tap Forgot password, and use the newest email link.";
-  }
-  return "That reset link has expired or was already used. Go back to Sign in, tap Forgot password, and use the newest email link.";
 }
 
 /* ---------- Create / open / demo ---------- */
@@ -2528,6 +2432,7 @@ async function signOutParent(){
   btn.textContent = "Signing out…";
   try{
     if(backendOn()) await sb.auth.signOut();
+  setRegistryCookie(false);
   }catch(e){ /* still close the parent view on this device */ }
   state.registry = null;
   state.mode = "parent";
@@ -2569,7 +2474,7 @@ $("signinForgot").addEventListener("click", function(e){
       err.textContent = "Add your email above first, then tap Forgot password.";
       err.classList.add("show"); $("signinEmail").focus(); return;
     }
-    sb.auth.resetPasswordForEmail(em, {redirectTo:"https://registry.mystrollers.com/?reset=1"});
+    sb.auth.resetPasswordForEmail(em, {redirectTo:"https://registry.mystrollers.com/#signin"});
     err.textContent = "Check your email for a password-reset link.";
     err.classList.add("show"); return;
   }
@@ -2653,19 +2558,13 @@ $("resetForm").addEventListener("submit", async function(e){
   if(!backendOn()) return fail("Password reset isn't available right now.");
   try{
     $("resetBtn").disabled=true;
-    var session=await ensureRecoverySession();
-    if(!session) return fail(recoveryLinkProblem(),"resetPassword");
     var up=await sb.auth.updateUser({password:p1});
     if(up.error) throw up.error;
     $("resetPassword").value="";$("resetPassword2").value="";
     history.replaceState(null,"",window.location.pathname);
     var opened=await openOrCreateBackendRegistry(up.data.user);
     if(!opened){showSignup();var ce=$("createError");ce.textContent="Password saved. Finish these details to create your registry.";ce.classList.add("show");}
-  }catch(e5){
-    var msg=(e5 && e5.message) || "";
-    if(/auth session missing|session.*missing|jwt|token.*expired|invalid.*token/i.test(msg)) msg=recoveryLinkProblem();
-    return fail(msg||"We couldn't save that password. Request a new reset link and try again.","resetPassword");
-  }
+  }catch(e5){return fail(e5.message||"We couldn't save that password. Request a new reset link and try again.","resetPassword");}
   finally{$("resetBtn").disabled=false;}
 });
 
@@ -2770,7 +2669,7 @@ $("newRegistryBtn").addEventListener("click", function(){
 });
 
 /* ---------- Mode / filter / search ---------- */
-$("modeParent").addEventListener("click",function(){if(backendOn()&&!hasAuthToken()&&!(state.registry&&state.registry.demo)){showSignin();return;}state.mode="parent";render();});
+$("modeParent").addEventListener("click", function(){ state.mode="parent"; render(); });
 $("modeGuest").addEventListener("click", function(){ state.mode="guest"; render(); });
 $("filters").addEventListener("click", function(e){
   var b = e.target.closest("button[data-filter]"); if(!b) return;
@@ -3122,84 +3021,11 @@ $("saveShared").addEventListener("click", function(){
   $("savedSharedMsg").classList.add("show");
   setTimeout(function(){ $("savedSharedMsg").classList.remove("show"); }, 5000);
 });
-/* ---------- Add items: back to the original store page ----------
-   "+ Add items" (and "+ Add a Gift") send the parent back to the
-   mystrollers.com page they came from, so they can keep shopping and
-   tap Add to Registry there. The origin is captured on arrival —
-   an explicit return_url param first, then the referrer (the exact
-   category/product page they were browsing), then the incoming
-   product link — and kept in sessionStorage so sign-in, the
-   auto-add URL cleanup, and reloads don't lose it. Someone who
-   arrived directly (no store page) goes to the store homepage. */
-var RETURN_KEY = "babyCentralRegistryReturn.v1";
-function validStoreReturnUrl(raw){
-  try{
-    var u = new URL(String(raw || ""));
-    if(u.protocol !== "https:") return "";
-    var h = u.hostname.toLowerCase();
-    if(h !== "www.mystrollers.com" && h !== "mystrollers.com" &&
-       h !== "app.mystrollers.com") return "";
-    // The embedded registry service page is this page, not a shop page.
-    if(/baby-registry-at-baby-central/i.test(u.pathname)) return "";
-    return u.href;
-  }catch(e){ return ""; }
-}
-function storedReturnUrl(){
-  try{
-    var v = JSON.parse(sessionStorage.getItem(RETURN_KEY) || "null");
-    if(v && v.url && Date.now() - (v.ts || 0) < 12 * 60 * 60 * 1000){
-      var su = validStoreReturnUrl(v.url);
-      // v1 stored the bare homepage (origin-only referrer); ignore it so
-      // the product link can win. Homepage is the final fallback anyway.
-      if(su && new URL(su).pathname !== "/") return su;
-    }
-  }catch(e){}
-  return "";
-}
-function captureReturnUrl(productLink){
-  var candidates = [];
-  try{
-    candidates.push(decodeLoose(
-      paramFromString(window.location.search + window.location.hash,
-                      ["return_url", "returnUrl", "return"]), false));
-  }catch(e){}
-  if(productLink) candidates.push(productLink);
-  try{
-    var p = parseIncomingProduct();
-    if(p && p.link) candidates.push(p.link);
-  }catch(e){}
-  // Referrer last, and only with a real path: cross-origin it is usually
-  // just the store origin, which would send them to the homepage.
-  try{
-    var ref = document.referrer || "";
-    if(ref && new URL(ref).pathname !== "/") candidates.push(ref);
-  }catch(e){}
-  for(var i = 0; i < candidates.length; i++){
-    var url = validStoreReturnUrl(candidates[i]);
-    if(url){
-      try{ sessionStorage.setItem(RETURN_KEY,
-             JSON.stringify({url: url, ts: Date.now()})); }catch(e){}
-      return url;
-    }
-  }
-  return storedReturnUrl();
-}
-function addItemsReturnUrl(){
-  return storedReturnUrl() || "https://www.mystrollers.com/";
-}
-function goAddItems(e){
-  if(e && e.preventDefault) e.preventDefault();
-  var url = captureReturnUrl(state.pendingProduct && state.pendingProduct.link) ||
-            addItemsReturnUrl();
-  try{ window.top.location.href = url; }
-  catch(err){ window.location.href = url; }
-}
-captureReturnUrl("");
-$("bottomAdd").addEventListener("click", goAddItems);
-if($("regAddBtn")){
-  $("regAddBtn").href = addItemsReturnUrl();
-  $("regAddBtn").addEventListener("click", goAddItems);
-}
+$("bottomAdd").addEventListener("click", function(){
+  state.mode = "parent"; render();
+  $("addCard").scrollIntoView({behavior:"smooth"});
+  setTimeout(function(){ $("itemLink").focus({preventScroll:true}); }, 450);
+});
 $("bottomShare").addEventListener("click", function(){
   $("shareCard").scrollIntoView({behavior:"smooth"});
 });
@@ -3226,7 +3052,7 @@ $("printBtn").addEventListener("click", function(){
     (rows||'<tr><td colspan="5">No items yet.</td></tr>')+"</tbody></table>"+
     "<p style='margin-top:16px'>10% completion discount: one order, 30 days before to 90 days after the due date. "+
     "Excludes sale/floor-sample items, gift cards, and furniture delivery &amp; assembly ($149; baby gear delivery &amp; assembly is free). "+
-    "Free registry consults Sun–Thu — book at calendar.app.google/ZkfjP6wPMfbcATPo6</p>"+
+    "Free registry consults Sun–Thu — book at calendly.com/babycentral</p>"+
     "<p>To print: use your browser's Print command (this page is print-ready).</p>";
   document.body.classList.add("printing");
   window.scrollTo(0,0);
@@ -3252,12 +3078,6 @@ $("printBtn").addEventListener("click", function(){
 function boot(){
   refreshBackendHints();
   var authType=authHashType();
-  if(backendOn() && (recoveryAuth.error || recoveryAuth.error_code) && authType!=="recovery"){
-    render(); refreshIncoming(); showSignin();
-    var se=$("signinError"); se.textContent=recoveryLinkProblem(); se.classList.add("show");
-    try{ history.replaceState(null,"",window.location.pathname); }catch(e){}
-    return;
-  }
   if(backendOn() && authType==="recovery"){ showReset(); return; }
   if(backendOn() && (authType==="signup" || authType==="magiclink")){
     sb.auth.getSession().then(async function(r){
@@ -3292,34 +3112,9 @@ function boot(){
   }
   var pageHash = "";
   try{ pageHash = window.location.hash || ""; }catch(e){}
-  /* Bare root -> How It Works first (Mike, Dec 17, 2026: registry root
-     "should go straight to how it works", across the board). Only the
-     plain landing: no hash, no product/auth/reset params (those return
-     earlier or set pendingProduct), and not embedded in the store
-     service page, which keeps its existing behavior. */
-  var pageSearch = "";
-  try{ pageSearch = window.location.search || ""; }catch(e){}
-  var bareRoot = !pageHash &&
-    !/[?&#](product|product_url|return_url|reset|access_token|refresh_token|code|token_hash|r)=/.test(pageSearch) &&
-    window.self === window.top;
-  if(!state.pendingProduct && (bareRoot || pageHash === "#find" || pageHash === "#signin" || pageHash === "#how")){
-    /* Logged-in parent: preload the saved registry (not shown) so the
-       How page button reads "My Registry" and one tap continues. */
-    try{
-      if(hasAuthToken()){
-        var savedHow = loadSaved();
-        var activeHowId = null;
-        try{ activeHowId = localStorage.getItem(LS_ACTIVE); }catch(e){}
-        var activeHow = savedHow.filter(function(r){ return r.id===activeHowId; })[0] || savedHow[savedHow.length-1];
-        if(activeHow && !activeHow.demo){
-          state.registry = activeHow;
-          state.fromSharedLink = false;
-          state.mode = "parent";
-        }
-      }
-    }catch(e){}
+  if(!state.pendingProduct && (pageHash === "#find" || pageHash === "#signin" || pageHash === "#how")){
     render(); refreshIncoming();
-    if(pageHash === "#find") showFind(); else if(pageHash === "#signin") showSignin(); else showHow();
+    if(pageHash === "#find") showFind(); else if(pageHash === "#how") showHow(); else showSignin();
     return;
   }
   if(backendOn() && !state.pendingProduct){ sb.auth.getSession().then(async function(r){ if(r.data.session){ await openOrCreateBackendRegistry(r.data.session.user); } }).catch(function(){}); }
@@ -3346,7 +3141,6 @@ function handleLateLinkInfo(sourceString){
   var code = sourceString ? registryCodeFromString(sourceString) : null;
   var shared = code ? decodeRegistry(code) : registryFromHash();
   if(incoming && (!state.pendingProduct || state.incomingStatus !== "added")){
-    captureReturnUrl(incoming.link);
     state.pendingProduct = incoming;
     state.incomingAuto = true;
     state.incomingStatus = "pending";
@@ -3503,7 +3297,7 @@ window.addEventListener("message", async function(event) {
         state.incomingStatus = "pending";
         setRegistry(active, {mode:"parent"});
         addPendingProduct();
-        opened = state.incomingStatus!=="pending";
+        opened = true;
       }
     }
     if (!opened || !state.registry) {

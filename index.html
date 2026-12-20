@@ -278,14 +278,13 @@ body:not(.registry-open) .grid,
 body:not(.registry-open) .bottombar{display:none!important}
 .steps,.hero-info{display:none!important}
 .side>.card:not(#shareCard):not(#checklistCard){display:none!important}
-body.registry-open:not(.show-signup):not(.show-signin):not(.show-find) #create{display:none!important}
+body.registry-open:not(.show-signup) #create{display:none!important}
 body:not(.show-saved) #savedBlock{display:none!important}
 body:not(.show-saved) #create>label[for="openLinkInput"],
 body:not(.show-saved) #create>.open-link-row,
 body:not(.show-saved) #create>.hint{display:none!important}
 #create .form-actions{display:none!important}
 body.show-signup .grid,body.show-signup .bottombar,body.show-signup #incoming{display:none!important}
-  body.show-signin .grid,body.show-signin .bottombar,body.show-signin #incoming{display:none!important}
 
 /* Sign-in page v3 (Dec 15, 2026): approved sample — Welcome back intro
    + email/password card. Toggles with signup inside #create; only one
@@ -926,16 +925,15 @@ body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
 .bc-footer .bc-social a{font-family:'proxima-icons'!important;font-size:20px!important;color:#333!important;letter-spacing:0;margin:0 14px}
 </style></head>
 <body><div class="site-copy" style="font-family:Arial;background:#fff">
-<style>.sc-allcat{position:relative}.sc-allcat .sc-menu{display:none;position:absolute;left:0;top:100%;background:#fff;border:1px solid #eee;box-shadow:0 12px 30px rgba(0,0,0,.14);min-width:300px;z-index:999;padding:8px 0}.sc-allcat:hover .sc-menu,.sc-allcat:focus-within .sc-menu{display:block}.sc-menu a:hover{background:#f5f5f5}@media(max-width:900px){.sc-hide-m{display:none!important}.sc-nav{gap:18px!important;overflow-x:auto;white-space:nowrap}.sc-head{flex-wrap:wrap!important;row-gap:12px!important}.sc-head>a:first-child img{height:52px!important;width:auto!important}.sc-head form{flex-basis:100%!important;max-width:100%!important;order:3}.sc-allcat.open .sc-menu{display:block;position:fixed;left:12px;right:12px;top:var(--sc-menu-top,238px);min-width:0;max-height:70vh;overflow:auto;z-index:9999}.sc-allcat:focus-within>.sc-menu{display:block;position:fixed;left:12px;right:12px;top:var(--sc-menu-top,238px);min-width:0;max-height:70vh;overflow:auto;z-index:9999}}</style>
+<style>.sc-allcat{position:relative}.sc-allcat .sc-menu{display:none;position:absolute;left:0;top:100%;background:#fff;border:1px solid #eee;box-shadow:0 12px 30px rgba(0,0,0,.14);min-width:300px;z-index:999;padding:8px 0}.sc-allcat:hover .sc-menu,.sc-allcat:focus-within .sc-menu{display:block}.sc-menu a:hover{background:#f5f5f5}@media(max-width:900px){.sc-head{flex-wrap:wrap;gap:10px!important;padding:10px 12px!important}.sc-head>a img{height:52px!important;max-width:62vw;object-fit:contain}.sc-head form{order:3;flex:1 1 100%!important;max-width:none!important;min-width:0}.sc-head form input{min-width:0!important;width:100%}.sc-head form button{flex:0 0 52px}}@media(max-width:900px){.sc-hide-m{display:none!important}.sc-nav{gap:18px!important;overflow-x:auto;white-space:nowrap}}</style>
 <div class="sc-head" style="max-width:1300px;margin:auto;display:flex;align-items:center;gap:28px;padding:14px 18px">
 <a href="https://www.mystrollers.com/"><img src="https://cdn.shoplightspeed.com/shops/608968/themes/19313/v/2587/assets/merged-logo-transparent.png" alt="Baby Strollers, Car Seats, Cribs &amp; Nursery Furniture in Brooklyn" style="height:70px"></a>
 <form action="https://www.mystrollers.com/search/" method="get" style="flex:1;display:flex;max-width:620px"><input id="header-search-input" type="text" name="q" maxlength="50" class="theme-input search-input header-search-input" placeholder="Search.." style="flex:1;padding:13px;border:1px solid #ddd"><button type="submit" aria-label="Search" style="background:#829d79;color:white;border:0;width:52px;font-size:20px"><span class="bc-ico">&#xe917;</span></button></form>
 <span class="sc-hide-m">USD <img src="https://flagcdn.com/w20/us.png" alt="US" style="width:18px;vertical-align:-3px"></span><a href="https://www.mystrollers.com/account/" style="color:#333;text-decoration:none"><span class="bc-ico">&#xe916;</span> <span class="sc-hide-m">My account</span></a><a class="sc-hide-m" href="https://www.mystrollers.com/account/wishlist/" style="color:#333;text-decoration:none"><span class="bc-ico">&#xe918;</span> Wish List</a><a href="https://www.mystrollers.com/cart/" style="font-size:24px;text-decoration:none;position:relative"><span class="bc-ico" style="color:#333">&#xe90f;</span><span style="position:absolute;top:-6px;right:-10px;background:#f79412;color:#fff;border-radius:50%;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center">0</span></a></div>
 <nav class="sc-nav" style="max-width:1300px;margin:auto;display:flex;gap:34px;align-items:center;padding:0 18px 12px;font-size:17px">
-  <span class="sc-allcat"><button aria-haspopup="true" aria-expanded="false" onclick="this.parentElement.classList.toggle('open');this.setAttribute('aria-expanded',this.parentElement.classList.contains('open'))" type="button" style="background:#829d79;color:white;padding:0 18px 0 22px;line-height:44px;border:0;border-radius:28px;font-weight:700;font-size:16px;cursor:pointer">All Categories <span style="display:inline-block;vertical-align:middle;font-size:18px;line-height:1;margin-left:18px;transform:scaleX(1.6)">⌄</span></button><span class="sc-menu" style="min-width:380px"><a href="https://www.mystrollers.com/shop-by-furniture-collections/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307367/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Shop By Furniture Collections</a><a href="https://www.mystrollers.com/shop-by-nursery-chairs/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307640/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Shop By Nursery Chairs</a><a href="https://www.mystrollers.com/single-stroller-collections/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/42143377/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Single Stroller Collections</a><a href="https://www.mystrollers.com/double-stroller-collections/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/42143490/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Double Stroller Collections</a><a href="https://www.mystrollers.com/strollers/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/20756239/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Strollers</a><a href="https://www.mystrollers.com/gear/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307426/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Gear</a><a href="https://www.mystrollers.com/furniture/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307438/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Furniture</a><a href="https://www.mystrollers.com/nursery/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307480/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Nursery</a><a href="https://www.mystrollers.com/feeding-nursing/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307499/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Feeding &amp; Nursing</a><a href="https://www.mystrollers.com/health-safety/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307534/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Health &amp; Safety</a><a href="https://www.mystrollers.com/toys/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/6692136/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Toys</a><a href="https://www.mystrollers.com/accessories/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307548/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Accessories</a><a href="https://www.mystrollers.com/clothing/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307566/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Clothing</a><a href="https://www.mystrollers.com/closeout-items/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307605/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Closeout Items</a></span></span>
+<span class="sc-allcat"><button type="button" style="background:#829d79;color:white;padding:0 18px 0 22px;line-height:44px;border:0;border-radius:28px;font-weight:700;font-size:16px;cursor:pointer">All Categories <span style="display:inline-block;vertical-align:middle;font-size:18px;line-height:1;margin-left:18px;transform:scaleX(1.6)">⌄</span></button><span class="sc-menu" style="min-width:380px"><a href="https://www.mystrollers.com/shop-by-furniture-collections/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307367/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Shop By Furniture Collections</a><a href="https://www.mystrollers.com/shop-by-nursery-chairs/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307640/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Shop By Nursery Chairs</a><a href="https://www.mystrollers.com/single-stroller-collections/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/42143377/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Single Stroller Collections</a><a href="https://www.mystrollers.com/double-stroller-collections/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/42143490/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Double Stroller Collections</a><a href="https://www.mystrollers.com/strollers/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/20756239/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Strollers</a><a href="https://www.mystrollers.com/gear/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307426/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Gear</a><a href="https://www.mystrollers.com/furniture/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307438/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Furniture</a><a href="https://www.mystrollers.com/nursery/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307480/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Nursery</a><a href="https://www.mystrollers.com/feeding-nursing/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307499/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Feeding &amp; Nursing</a><a href="https://www.mystrollers.com/health-safety/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307534/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Health &amp; Safety</a><a href="https://www.mystrollers.com/toys/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/6692136/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Toys</a><a href="https://www.mystrollers.com/accessories/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307548/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Accessories</a><a href="https://www.mystrollers.com/clothing/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307566/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Clothing</a><a href="https://www.mystrollers.com/closeout-items/" style="display:flex;align-items:center;gap:14px;padding:8px 18px;color:#333;text-decoration:none;font-size:15px"><img src="https://cdn.shoplightspeed.com/shops/608968/files/52307605/65x65x2/image.jpg" width="42" height="42" style="object-fit:contain">Closeout Items</a></span></span>
 <a href="https://www.mystrollers.com/brands/" style="color:#333;text-decoration:none">Brands</a><a href="https://www.mystrollers.com/service/stores/" style="color:#333;text-decoration:none">Our stores</a><a href="https://www.mystrollers.com/service/" style="color:#333;text-decoration:none">Customer service</a><a href="https://www.mystrollers.com/closeout-items/" style="background:#f79412;color:white;padding:5px 12px;text-decoration:none;font-weight:700">SALE</a></nav>
 <div style="border-top:1px solid #eee;border-bottom:1px solid #eee"><div style="max-width:1300px;margin:auto;display:flex;justify-content:space-between;padding:10px 18px;font-size:13px;flex-wrap:wrap;gap:16px"><span><span class="bc-ico" style="color:#6b9e37">&#xe928;</span> ALL ITEMS ARE BRAND NEW</span><span><span class="bc-ico" style="color:#6b9e37">&#xe928;</span> AUTHORIZED DEALER</span><span><span class="bc-ico" style="color:#6b9e37">&#xe928;</span> FREE SHIPPING OVER $50*</span><span><span class="bc-ico" style="color:#6b9e37">&#xe928;</span> VISIT OUR LARGE SHOWROOM</span><span><span class="bc-ico" style="color:#f79412;letter-spacing:2px">&#xe937;&#xe937;&#xe937;&#xe937;&#xe937;</span> <strong>5.0</strong>/5</span><span><a href="https://www.mystrollers.com/buy-gift-card/" target="_blank" rel="noopener">Gift cards</a> · <a href="https://www.mystrollers.com/service/stores/">Stores</a> · <a href="https://www.mystrollers.com/service/">Customer service</a></span></div></div></div>
-  <script>document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.sc-allcat>button')){e.stopPropagation();e.preventDefault();e.target.closest('.sc-allcat').classList.toggle('open');e.target.closest('.sc-allcat>button').setAttribute('aria-expanded',e.target.closest('.sc-allcat').classList.contains('open'));e.target.closest('.sc-allcat').style.setProperty('--sc-menu-top',(e.target.closest('.sc-allcat>button').getBoundingClientRect().bottom+4)+'px');if(!e.target.closest('.sc-allcat').classList.contains('open'))e.target.closest('.sc-allcat>button').blur()},true);document.querySelector('.sc-allcat').querySelector('button').addEventListener('click',function(e){e.stopPropagation();this.parentElement.style.setProperty('--sc-menu-top',(this.getBoundingClientRect().bottom+4)+'px')});document.addEventListener('click',function(e){var c=document.querySelector('.sc-allcat');if(c&&!c.contains(e.target)){c.classList.remove('open');var b=c.querySelector('button');if(b)b.setAttribute('aria-expanded','false')}});(function(){c=document.querySelector('.sc-allcat');b=c.querySelector('button');m=c.querySelector('.sc-menu');document.body.appendChild(m);document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.sc-allcat>button')){o=m.style.display==='block';m.style.display=o?'none':'block';m.style.position='fixed';m.style.left='12px';m.style.right='12px';m.style.top=(b.getBoundingClientRect().bottom+4)+'px';m.style.minWidth='0';m.style.maxHeight='70vh';m.style.overflow='auto';m.style.zIndex='99999';b.setAttribute('aria-expanded',o?'false':'true')}else{if(!m.contains(e.target)){m.style.display='none';b.setAttribute('aria-expanded','false')}}},true)})();</script>
 
 <div class="wrap">
 
@@ -1239,7 +1237,25 @@ body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
         <div class="guest-footer">🚚 Baby gear delivered &amp; assembled FREE &nbsp;•&nbsp; Furniture delivery &amp; assembly $149</div>
       </section>
 
-     
+      <!-- ADD ITEM (parent) -->
+      <section class="card" id="addCard" style="display:none">
+        <h2 id="addTitle">➕ Add items to this registry</h2>
+        <p class="sub">Paste a <b>mystrollers.com</b> product link — the name, picture and price fill in automatically. Only mystrollers.com links can be added.</p>
+        <form id="addForm" novalidate>
+          <label for="itemLink">Mystrollers.com product link *</label>
+          <input type="url" id="itemLink" inputmode="url" autocomplete="off" placeholder="https://www.mystrollers.com/product-name.html" required>
+          <div class="add-preview" id="addPreview" aria-live="polite"></div>
+          <div class="error" id="addError"></div>
+          <div class="success" id="addSuccess"></div>
+          <div class="form-actions">
+            <button class="btn btn-orange" type="submit" id="addBtn">➕ Add to registry</button>
+            <button class="btn btn-ghost" type="button" id="cancelEdit" style="display:none">Cancel edit</button>
+          </div>
+        </form>
+
+
+      </section>
+
       <!-- THANK-YOU TRACKER (parent) -->
       <section class="card" id="thanksCard" style="display:none">
         <h2>💌 Thank-you tracker</h2>
@@ -1303,33 +1319,6 @@ body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
     <button class="btn btn-teal" id="bottomShare" type="button">🔗 Share link</button>
   </div>
 </div>
-<script>
-/* Standalone Add-items fallback: works even if the main script fails. */
-(function(){
-  function ok(raw){try{var u=new URL(String(raw||""));
-    if(u.protocol!=="https:")return "";
-    var h=u.hostname.toLowerCase();
-    if(h!=="www.mystrollers.com"&&h!=="mystrollers.com"&&h!=="app.mystrollers.com")return "";
-    if(/baby-registry-at-baby-central/i.test(u.pathname))return "";
-    return u.href;}catch(e){return "";}}
-  function param(names){var s=window.location.search+window.location.hash;
-    for(var i=0;i<names.length;i++){var m=s.match(new RegExp("[#?&]"+names[i]+"=([^&]+)"));
-      if(m){try{return decodeURIComponent(m[1].replace(/\+/g," "));}catch(e){return m[1];}}}
-    return "";}
-  function target(){
-    var u=ok(param(["return_url","returnUrl","return"])); if(u)return u;
-    try{var v=JSON.parse(sessionStorage.getItem("babyCentralRegistryReturn.v1")||"null");
-      if(v&&v.url&&Date.now()-(v.ts||0)<12*60*60*1000&&(u=ok(v.url))&&new URL(u).pathname!=="/")return u;}catch(e){}
-    u=ok(param(["product_url","productUrl","url","link"])); if(u)return u;
-    try{var r=document.referrer||"";
-      if(r&&new URL(r).pathname!=="/"&&(u=ok(r)))return u;}catch(e){}
-    return "https://www.mystrollers.com/";}
-  var b=document.getElementById("bottomAdd");
-  if(b)b.addEventListener("click",function(){
-    var u=target();
-    try{window.top.location.href=u;}catch(e){window.location.href=u;}});
-})();
-</script>
 
 <!-- Print sheet -->
 <div class="print-sheet" id="printSheet"></div>
@@ -1491,32 +1480,29 @@ function decodeRegistry(code){
 var SUPABASE_URL = "https://sywoefzcfpeazlfdgltk.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable__eUj9Uep9wGV44cD4-nKsw_tLr5VZrB";
 var sb = null;
-/* Capture recovery credentials before Supabase parses/cleans the URL.
-   Old reset links redirected to /#signin, so tokens could arrive after a
-   second "#" (#signin#access_token=...&type=recovery) and supabase-js
-   never turned them into a session -> updateUser: "Auth session missing!".
-   Parsing every [#?&] segment salvages those already-emailed links. */
-function captureRecoveryAuth(){
-  var out = {};
-  try{
-    String(window.location.href || "").split(/[#?&]/).forEach(function(part){
-      var i = part.indexOf("=");
-      if(i < 1) return;
-      var k = part.slice(0, i), v = part.slice(i + 1);
-      if(["access_token","refresh_token","type","code","token_hash","error","error_code","error_description","reset"].indexOf(k) > -1 && !out[k]){
-        try{ out[k] = decodeURIComponent(v.replace(/\+/g, " ")); }catch(e){ out[k] = v; }
-      }
-    });
-  }catch(e){}
-  return out;
-}
-var recoveryAuth = captureRecoveryAuth();
-var recoverySessionPromise = null;
 try{
   if(/^https:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40 && window.supabase)
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 }catch(e){ sb = null; }
 function backendOn(){ return !!sb; }
+/* View Registry header button on mystrollers.com: cookie is set only
+   while logged into the registry, cleared on sign out. */
+function setRegistryCookie(on){
+  try{
+    var secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = on
+      ? "bc_registry_started=1; Domain=.mystrollers.com; Path=/; Max-Age=2592000; SameSite=Lax" + secure
+      : "bc_registry_started=; Domain=.mystrollers.com; Path=/; Max-Age=0; SameSite=Lax" + secure;
+  }catch(e){}
+}
+if(sb){
+  sb.auth.onAuthStateChange(function(event, session){
+    setRegistryCookie(!!session);
+  });
+  sb.auth.getSession().then(function(r){
+    setRegistryCookie(!!(r && r.data && r.data.session));
+  }).catch(function(){});
+}
 function refreshBackendHints(){
   if(!backendOn()) return;
   $("signupHint").textContent = "Your account is saved securely with Baby Central, so you can sign in from any device. Your password is never included in your share link.";
@@ -1680,7 +1666,6 @@ function render(){
   enrichMissingItems();
   var r = state.registry;
   var has = !!r;
-  if(state.mode==="parent"&&backendOn()&&!hasAuthToken()&&!(r&&r.demo))state.mode="guest";
   document.body.classList.toggle("registry-open", has);
   document.body.classList.toggle("owner-open", has && !state.fromSharedLink);
   document.body.classList.toggle("shared-guest", has && state.fromSharedLink && state.mode!=="parent");
@@ -1701,7 +1686,7 @@ function render(){
   $("newRegistryBtn").style.display = has?"inline-flex":"none";
   var parentMode = state.mode==="parent";
   $("regEyebrow").textContent = parentMode ? "Parent view" : "My Registry";
-  if($("addCard"))$("addCard").style.display = (has && parentMode)?"block":"none";
+  $("addCard").style.display = (has && parentMode)?"block":"none";
   $("checklistCard").style.display = (has && parentMode)?"block":"none";
   if(state.checklistRegistryId !== (has ? r.id : null)){
     state.checklistRegistryId = has ? r.id : null;
@@ -1715,8 +1700,8 @@ function render(){
   $("modeGuest").classList.toggle("active", !parentMode);
   $("saveShared").style.display = (has && state.fromSharedLink)?"block":"none";
   renderSavedList();
-if(!has){$("guestGiftCard").style.display="";return;}
- $("guestGiftCard").style.display="";
+  if(!has) return;
+  $("guestGiftCard").style.display = r.items.some(function(it){ return it.giftCard; }) ? "none" : "";
 
   $("regTitle").innerHTML = esc(r.parents) + (r.demo?'<span class="demo-tag">DEMO</span>':"");
   var dueBits = [];
@@ -1783,7 +1768,7 @@ function renderItems(){
             ? "Add items with the form below, or use “Add to Registry” on any mystrollers.com product page."
             : "The parents haven't added gifts yet — check back soon, or call us at 718-372-2229.")
         : "Try a different search or filter.")+"</p>"+
-      (noItemsAtAll && state.mode==="parent" ? '<a class="btn btn-orange" href="'+esc(addItemsReturnUrl())+'">➕ Add your first item</a>' : "");
+      (noItemsAtAll && state.mode==="parent" ? '<a class="btn btn-orange" href="https://www.mystrollers.com/" target="_blank" rel="noopener">➕ Add your first item</a>' : "");
     return;
   }
   empty.style.display = "none";
@@ -1928,8 +1913,7 @@ function copyText(text, doneEl){
 }
 
 /* ---------- Registry actions ---------- */
-  function hasAuthToken(){var k = Object.keys(localStorage).concat(Object.keys(sessionStorage)).join(","); return k.indexOf("-auth-token") > -1; }
-  function setRegistry(r, opts){
+function setRegistry(r, opts){
   opts = opts || {};
   state.registry = r;
   document.body.classList.remove("show-signup");
@@ -1938,7 +1922,7 @@ function copyText(text, doneEl){
   document.body.classList.remove("show-how");
   document.body.classList.remove("show-saved");
   state.fromSharedLink = !!opts.fromSharedLink;
-  state.mode = opts.mode || (opts.fromSharedLink ? "guest" : "parent"); if(state.mode==="parent" && backendOn() && !hasAuthToken()) state.mode = "guest";
+  state.mode = opts.mode || (opts.fromSharedLink ? "guest" : "parent");
   state.filter = "all"; state.search = ""; $("search").value = "";
   document.querySelectorAll("#filters button").forEach(function(b){
     b.classList.toggle("active", b.dataset.filter==="all");
@@ -1947,19 +1931,16 @@ function copyText(text, doneEl){
   if(!state.fromSharedLink) persist();
   render();
   refreshIncoming();
-    if(state.pendingProduct&&state.mode==="parent")addPendingProduct();
-    else if(state.pendingProduct&&backendOn()&&!hasAuthToken()&&!state.fromSharedLink&&!r.demo)showSignin();
 }
 
-function showAddedOverlay(){var d=$("addedOverlay");if(!d){d=document.createElement("div");d.id="addedOverlay";d.textContent="✓ Added to Baby Registry";d.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;color:#222;padding:22px 30px;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:20px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s";document.body.appendChild(d);}d.style.opacity="1";clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity="0";},1600);}
-  function addItem(data){
-  if(backendOn()&&!hasAuthToken()){showSignin();return null;}var item={
+function addItem(data){
+  var item = {
     id: uid(), name: data.name, price: Number(data.price)||0, qty: Number(data.qty)||1,
     link: safeLink(data.link), image: safeLink(data.image), must: !!data.must, group: !!data.group,
     purchased: false, by: "", giftCard: !!data.giftCard
   };
   state.registry.items.push(item);
-  persist(); render();showAddedOverlay();
+  persist(); render();
   return item;
 }
 
@@ -1975,7 +1956,7 @@ function showAddedOverlay(){var d=$("addedOverlay");if(!d){d=document.createElem
    known keys instead of blindly splitting on "&":
      #product=Doona Canopy With Shoulder Pads ONLY&product_url=https://www.mystrollers.com/doona-canopy-with-shoulder-pads-only.html
    product_url, when last, takes the whole rest of the string. */
-var INCOMING_KEYS = ["product_image","productImage","product_url","productUrl","return_url","returnUrl","product","price","image","photo","img","add","item","name","title","url","link"];
+var INCOMING_KEYS = ["product_image","productImage","product_url","productUrl","product","price","image","photo","img","add","item","name","title","url","link"];
 function decodeLoose(v, plusAsSpace){
   v = String(v||"").trim();
   if(plusAsSpace) v = v.replace(/\+/g, " ");
@@ -2122,7 +2103,6 @@ function addPendingProduct(){
     state.mode = "parent";
   }
   var item = addItem({name:p.name, link:p.link, price:p.price, image:p.image});
-  if (!item) return false;
   state.incomingStatus = "added";
   state.lastAddedId = item.id;
   cleanIncomingFromUrl();
@@ -2137,7 +2117,6 @@ function refreshIncoming(){
   // behind the signup form; creating the registry adds it (createForm)
   // and only then does this banner confirm it.
   if(!p || !state.registry){ box.classList.remove("show"); box.classList.remove("added"); return; }
-  if(/added|already/.test(state.incomingStatus)){box.classList.remove("show");return;}
   box.classList.add("show");
   $("incomingName").textContent = p.name;
   var incImg = $("incomingImage");
@@ -2180,7 +2159,7 @@ function refreshIncoming(){
     $("incomingAdd").style.display = "inline-flex";
     $("incomingAdd").textContent = "➕ Add to " + parents + "'s registry";
     // Pre-fill the link-only add form too.
-    if(p.link&&$("itemLink"))$("itemLink").value=p.link;
+    if(p.link) $("itemLink").value = p.link;
   } else {
     $("incomingTitle").textContent = "🎁 Almost done — one step left";
     $("incomingMsg").textContent = "You don't have a registry on this device yet. Add your name and we'll create your registry with “" + p.name + "” already on it.";
@@ -2228,7 +2207,7 @@ $("incomingCreateForm").addEventListener("submit", function(e){
 });
 
 function flashAddSuccess(msg){
-  var el = $("addSuccess");if(!el)return;
+  var el = $("addSuccess");
   el.textContent = msg; el.classList.add("show");
   setTimeout(function(){ el.classList.remove("show"); }, 6000);
 }
@@ -2270,68 +2249,11 @@ function showReset(){
   render(); refreshIncoming();
   $("create").scrollIntoView({behavior:"smooth"});
   $("resetPassword").focus();
-  if(backendOn()){
-    ensureRecoverySession().then(function(session){
-      if(!session){
-        var err=$("resetError");
-        err.textContent=recoveryLinkProblem();
-        err.classList.add("show");
-      }
-    }).catch(function(){
-      var err=$("resetError");
-      err.textContent=recoveryLinkProblem();
-      err.classList.add("show");
-    });
-  }
 }
 function authHashType(){
   var h=window.location.hash||"", q=window.location.search||"";
   var m=(h+"&"+q).match(/[#?&]type=([^&]+)/);
   return m?decodeURIComponent(m[1]):"";
-}
-
-async function ensureRecoverySession(){
-  if(!backendOn()) return null;
-  if(recoverySessionPromise) return recoverySessionPromise;
-  recoverySessionPromise = (async function(){
-    var fresh = captureRecoveryAuth();
-    if(fresh.access_token || fresh.code || fresh.token_hash) recoveryAuth = fresh;
-    var r = null;
-    if(recoveryAuth.access_token && recoveryAuth.refresh_token){
-      r = await sb.auth.setSession({access_token:recoveryAuth.access_token, refresh_token:recoveryAuth.refresh_token});
-    } else if(recoveryAuth.token_hash){
-      r = await sb.auth.verifyOtp({token_hash:recoveryAuth.token_hash, type:"recovery"});
-    } else if(recoveryAuth.code && (recoveryAuth.type === "recovery" || recoveryAuth.reset)){
-      r = await sb.auth.exchangeCodeForSession(recoveryAuth.code);
-    } else {
-      r = await sb.auth.getSession();
-    }
-    if(r && r.error) throw r.error;
-    var session = r && r.data ? r.data.session : null;
-    if(!session){
-      var g = await sb.auth.getSession();
-      session = g && g.data ? g.data.session : null;
-    }
-    if(session){
-      /* Tokens are now stored as a real session; scrub them from the URL. */
-      try{ history.replaceState(null, "", window.location.pathname); }catch(e){}
-    }
-    return session;
-  })();
-  try{
-    var s = await recoverySessionPromise;
-    if(!s) recoverySessionPromise = null;
-    return s;
-  }catch(e){
-    recoverySessionPromise = null;
-    throw e;
-  }
-}
-function recoveryLinkProblem(){
-  if(recoveryAuth.error || recoveryAuth.error_code){
-    return "That reset link has expired or was already used. Go back to Sign in, tap Forgot password, and use the newest email link.";
-  }
-  return "That reset link has expired or was already used. Go back to Sign in, tap Forgot password, and use the newest email link.";
 }
 
 /* ---------- Create / open / demo ---------- */
@@ -2496,10 +2418,9 @@ async function signOutParent(){
   btn.disabled = true;
   btn.textContent = "Signing out…";
   try{
-    if(backendOn())await Promise.race([sb.auth.signOut({scope:"local"}),new Promise(function(r){setTimeout(r,1200)})]);
+    if(backendOn()) await sb.auth.signOut();
+  setRegistryCookie(false);
   }catch(e){ /* still close the parent view on this device */ }
-  Object.keys(localStorage).filter(function(k){return(k.indexOf("sb-")===0&&k.indexOf("-auth-token")>-1)}).forEach(function(k){localStorage.removeItem(k)});
-  Object.keys(sessionStorage).filter(function(k){return(k.indexOf("sb-")===0&&k.indexOf("-auth-token")>-1)}).forEach(function(k){sessionStorage.removeItem(k)});
   state.registry = null;
   state.mode = "parent";
   state.fromSharedLink = false;
@@ -2521,7 +2442,6 @@ async function signOutParent(){
   done.classList.add("show");
   btn.disabled = false;
   btn.textContent = "Sign out";
-  window.location.replace(window.location.pathname+"#signin");window.location.reload();
 }
 $("parentSignOutBtn").addEventListener("click", signOutParent);
 $("signupSignIn").addEventListener("click", function(e){
@@ -2541,7 +2461,7 @@ $("signinForgot").addEventListener("click", function(e){
       err.textContent = "Add your email above first, then tap Forgot password.";
       err.classList.add("show"); $("signinEmail").focus(); return;
     }
-    sb.auth.resetPasswordForEmail(em, {redirectTo:"https://registry.mystrollers.com/?reset=1"});
+    sb.auth.resetPasswordForEmail(em, {redirectTo:"https://registry.mystrollers.com/#signin"});
     err.textContent = "Check your email for a password-reset link.";
     err.classList.add("show"); return;
   }
@@ -2625,19 +2545,13 @@ $("resetForm").addEventListener("submit", async function(e){
   if(!backendOn()) return fail("Password reset isn't available right now.");
   try{
     $("resetBtn").disabled=true;
-    var session=await ensureRecoverySession();
-    if(!session) return fail(recoveryLinkProblem(),"resetPassword");
     var up=await sb.auth.updateUser({password:p1});
     if(up.error) throw up.error;
     $("resetPassword").value="";$("resetPassword2").value="";
     history.replaceState(null,"",window.location.pathname);
     var opened=await openOrCreateBackendRegistry(up.data.user);
     if(!opened){showSignup();var ce=$("createError");ce.textContent="Password saved. Finish these details to create your registry.";ce.classList.add("show");}
-  }catch(e5){
-    var msg=(e5 && e5.message) || "";
-    if(/auth session missing|session.*missing|jwt|token.*expired|invalid.*token/i.test(msg)) msg=recoveryLinkProblem();
-    return fail(msg||"We couldn't save that password. Request a new reset link and try again.","resetPassword");
-  }
+  }catch(e5){return fail(e5.message||"We couldn't save that password. Request a new reset link and try again.","resetPassword");}
   finally{$("resetBtn").disabled=false;}
 });
 
@@ -2742,7 +2656,7 @@ $("newRegistryBtn").addEventListener("click", function(){
 });
 
 /* ---------- Mode / filter / search ---------- */
-$("modeParent").addEventListener("click",function(){if(backendOn()&&!hasAuthToken()&&!(state.registry&&state.registry.demo)){showSignin();return;}state.mode="parent";render();});
+$("modeParent").addEventListener("click", function(){ state.mode="parent"; render(); });
 $("modeGuest").addEventListener("click", function(){ state.mode="guest"; render(); });
 $("filters").addEventListener("click", function(e){
   var b = e.target.closest("button[data-filter]"); if(!b) return;
@@ -2936,9 +2850,9 @@ function resetAddForm(){
   $("cancelEdit").style.display = "none";
   $("addError").classList.remove("show");
 }
-if($("cancelEdit"))$("cancelEdit").addEventListener("click", resetAddForm);
+$("cancelEdit").addEventListener("click", resetAddForm);
 
-if($("itemLink"))$("itemLink").addEventListener("input", function(){
+$("itemLink").addEventListener("input", function(){
   $("addError").classList.remove("show");
   var checked = normalizeMystrollersLink(this.value);
   clearTimeout(addPreviewTimer);
@@ -2951,7 +2865,7 @@ if($("itemLink"))$("itemLink").addEventListener("input", function(){
   }, 450);
 });
 
-if($("addForm"))$("addForm").addEventListener("submit", async function(e){
+$("addForm").addEventListener("submit", async function(e){
   e.preventDefault();
   if(!state.registry) return;
   var err = $("addError");
@@ -3004,19 +2918,19 @@ if($("addForm"))$("addForm").addEventListener("submit", async function(e){
 var GC_AMOUNTS = [25,50,100,150,250];
 var gcSelected = 50;
 function renderGcAmounts(){
-  if($("gcAmounts"))$("gcAmounts").innerHTML = GC_AMOUNTS.map(function(a){
-    return '<button type="button" class="gc-amt'+(a===gcSelected&&!$("gcCustom").value?' active':'')+'" data-gc-amt="'+a+'">$'+a+'</button>';
+  if($("gcAmounts")) $("gcAmounts").innerHTML = GC_AMOUNTS.map(function(a){
+    return '<button type="button" class="gc-amt'+(a===gcSelected&&!($("gcCustom")&&$("gcCustom").value)?' active':'')+'" data-gc-amt="'+a+'">$'+a+'</button>';
   }).join("");
   $("guestGcAmounts").innerHTML = GC_AMOUNTS.map(function(a){
     return '<a class="gc-amt" href="https://www.mystrollers.com/buy-gift-card" target="_blank" rel="noopener" aria-label="Buy a $'+a+' Baby Central gift card online">$'+a+'</a>';
   }).join("");
 }
-if($("gcAmounts"))$("gcAmounts").addEventListener("click", function(e){
+if($("gcAmounts")) $("gcAmounts").addEventListener("click", function(e){
   var b = e.target.closest("button[data-gc-amt]"); if(!b) return;
   gcSelected = Number(b.dataset.gcAmt); $("gcCustom").value = ""; renderGcAmounts();
 });
-if($("gcCustom"))$("gcCustom").addEventListener("input", renderGcAmounts);
-if($("gcAddBtn"))$("gcAddBtn").addEventListener("click", function(){
+if($("gcCustom")) $("gcCustom").addEventListener("input", renderGcAmounts);
+if($("gcAddBtn")) $("gcAddBtn").addEventListener("click", function(){
   if(!state.registry) return;
   var err = $("gcError"), ok = $("gcSuccess");
   var amt = $("gcCustom").value ? Math.round(Number($("gcCustom").value)) : gcSelected;
@@ -3094,84 +3008,11 @@ $("saveShared").addEventListener("click", function(){
   $("savedSharedMsg").classList.add("show");
   setTimeout(function(){ $("savedSharedMsg").classList.remove("show"); }, 5000);
 });
-/* ---------- Add items: back to the original store page ----------
-   "+ Add items" (and "+ Add a Gift") send the parent back to the
-   mystrollers.com page they came from, so they can keep shopping and
-   tap Add to Registry there. The origin is captured on arrival —
-   an explicit return_url param first, then the referrer (the exact
-   category/product page they were browsing), then the incoming
-   product link — and kept in sessionStorage so sign-in, the
-   auto-add URL cleanup, and reloads don't lose it. Someone who
-   arrived directly (no store page) goes to the store homepage. */
-var RETURN_KEY = "babyCentralRegistryReturn.v1";
-function validStoreReturnUrl(raw){
-  try{
-    var u = new URL(String(raw || ""));
-    if(u.protocol !== "https:") return "";
-    var h = u.hostname.toLowerCase();
-    if(h !== "www.mystrollers.com" && h !== "mystrollers.com" &&
-       h !== "app.mystrollers.com") return "";
-    // The embedded registry service page is this page, not a shop page.
-    if(/baby-registry-at-baby-central/i.test(u.pathname)) return "";
-    return u.href;
-  }catch(e){ return ""; }
-}
-function storedReturnUrl(){
-  try{
-    var v = JSON.parse(sessionStorage.getItem(RETURN_KEY) || "null");
-    if(v && v.url && Date.now() - (v.ts || 0) < 12 * 60 * 60 * 1000){
-      var su = validStoreReturnUrl(v.url);
-      // v1 stored the bare homepage (origin-only referrer); ignore it so
-      // the product link can win. Homepage is the final fallback anyway.
-      if(su && new URL(su).pathname !== "/") return su;
-    }
-  }catch(e){}
-  return "";
-}
-function captureReturnUrl(productLink){
-  var candidates = [];
-  try{
-    candidates.push(decodeLoose(
-      paramFromString(window.location.search + window.location.hash,
-                      ["return_url", "returnUrl", "return"]), false));
-  }catch(e){}
-  if(productLink) candidates.push(productLink);
-  try{
-    var p = parseIncomingProduct();
-    if(p && p.link) candidates.push(p.link);
-  }catch(e){}
-  // Referrer last, and only with a real path: cross-origin it is usually
-  // just the store origin, which would send them to the homepage.
-  try{
-    var ref = document.referrer || "";
-    if(ref && new URL(ref).pathname !== "/") candidates.push(ref);
-  }catch(e){}
-  for(var i = 0; i < candidates.length; i++){
-    var url = validStoreReturnUrl(candidates[i]);
-    if(url){
-      try{ sessionStorage.setItem(RETURN_KEY,
-             JSON.stringify({url: url, ts: Date.now()})); }catch(e){}
-      return url;
-    }
-  }
-  return storedReturnUrl();
-}
-function addItemsReturnUrl(){
-  return storedReturnUrl() || "https://www.mystrollers.com/";
-}
-function goAddItems(e){
-  if(e && e.preventDefault) e.preventDefault();
-  var url = captureReturnUrl(state.pendingProduct && state.pendingProduct.link) ||
-            addItemsReturnUrl();
-  try{ window.top.location.href = url; }
-  catch(err){ window.location.href = url; }
-}
-captureReturnUrl("");
-$("bottomAdd").addEventListener("click", goAddItems);
-if($("regAddBtn")){
-  $("regAddBtn").href = addItemsReturnUrl();
-  $("regAddBtn").addEventListener("click", goAddItems);
-}
+$("bottomAdd").addEventListener("click", function(){
+  state.mode = "parent"; render();
+  $("addCard").scrollIntoView({behavior:"smooth"});
+  setTimeout(function(){ $("itemLink").focus({preventScroll:true}); }, 450);
+});
 $("bottomShare").addEventListener("click", function(){
   $("shareCard").scrollIntoView({behavior:"smooth"});
 });
@@ -3224,12 +3065,6 @@ $("printBtn").addEventListener("click", function(){
 function boot(){
   refreshBackendHints();
   var authType=authHashType();
-  if(backendOn() && (recoveryAuth.error || recoveryAuth.error_code) && authType!=="recovery"){
-    render(); refreshIncoming(); showSignin();
-    var se=$("signinError"); se.textContent=recoveryLinkProblem(); se.classList.add("show");
-    try{ history.replaceState(null,"",window.location.pathname); }catch(e){}
-    return;
-  }
   if(backendOn() && authType==="recovery"){ showReset(); return; }
   if(backendOn() && (authType==="signup" || authType==="magiclink")){
     sb.auth.getSession().then(async function(r){
@@ -3264,34 +3099,9 @@ function boot(){
   }
   var pageHash = "";
   try{ pageHash = window.location.hash || ""; }catch(e){}
-  /* Bare root -> How It Works first (Mike, Dec 17, 2026: registry root
-     "should go straight to how it works", across the board). Only the
-     plain landing: no hash, no product/auth/reset params (those return
-     earlier or set pendingProduct), and not embedded in the store
-     service page, which keeps its existing behavior. */
-  var pageSearch = "";
-  try{ pageSearch = window.location.search || ""; }catch(e){}
-  var bareRoot = !pageHash &&
-    !/[?&#](product|product_url|return_url|reset|access_token|refresh_token|code|token_hash|r)=/.test(pageSearch) &&
-    window.self === window.top;
-  if(!state.pendingProduct && (bareRoot || pageHash === "#find" || pageHash === "#signin" || pageHash === "#how")){
-    /* Logged-in parent: preload the saved registry (not shown) so the
-       How page button reads "My Registry" and one tap continues. */
-    try{
-      if(hasAuthToken()){
-        var savedHow = loadSaved();
-        var activeHowId = null;
-        try{ activeHowId = localStorage.getItem(LS_ACTIVE); }catch(e){}
-        var activeHow = savedHow.filter(function(r){ return r.id===activeHowId; })[0] || savedHow[savedHow.length-1];
-        if(activeHow && !activeHow.demo){
-          state.registry = activeHow;
-          state.fromSharedLink = false;
-          state.mode = "parent";
-        }
-      }
-    }catch(e){}
+  if(!state.pendingProduct && (pageHash === "#find" || pageHash === "#signin" || pageHash === "#how")){
     render(); refreshIncoming();
-    if(pageHash === "#find") showFind(); else if(pageHash === "#signin") showSignin(); else showHow();
+    if(pageHash === "#find") showFind(); else if(pageHash === "#how") showHow(); else showSignin();
     return;
   }
   if(backendOn() && !state.pendingProduct){ sb.auth.getSession().then(async function(r){ if(r.data.session){ await openOrCreateBackendRegistry(r.data.session.user); } }).catch(function(){}); }
@@ -3318,7 +3128,6 @@ function handleLateLinkInfo(sourceString){
   var code = sourceString ? registryCodeFromString(sourceString) : null;
   var shared = code ? decodeRegistry(code) : registryFromHash();
   if(incoming && (!state.pendingProduct || state.incomingStatus !== "added")){
-    captureReturnUrl(incoming.link);
     state.pendingProduct = incoming;
     state.incomingAuto = true;
     state.incomingStatus = "pending";
@@ -3475,7 +3284,7 @@ window.addEventListener("message", async function(event) {
         state.incomingStatus = "pending";
         setRegistry(active, {mode:"parent"});
         addPendingProduct();
-        opened = state.incomingStatus!=="pending";
+        opened = true;
       }
     }
     if (!opened || !state.registry) {
