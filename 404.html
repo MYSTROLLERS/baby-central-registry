@@ -923,7 +923,16 @@ body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
 <style>body.embedded .site-copy{display:none!important}</style><script>if(window.self!==window.top)document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("embedded"))</script><link href="https://fonts.googleapis.com/css?family=Nunito%20Sans:400,300,700%7CArimo:300,400,700&display=fallback" rel="stylesheet"><style>.site-copy,.site-copy *{font-family:"Nunito Sans",Arial,sans-serif!important}</style><style>@font-face{font-family:'proxima-icons';src:url(https://cdn.shoplightspeed.com/shops/608968/themes/19313/assets/proxima-icons.woff) format('woff')}
 .bc-ico{font-family:'proxima-icons'!important;font-style:normal}
 .bc-footer .bc-social a{font-family:'proxima-icons'!important;font-size:20px!important;color:#333!important;letter-spacing:0;margin:0 14px}
-</style></head>
+</style><style id="bc-registry-stripes">
+/* Stripes style Dec 25 2026 (Mike approved sample): replace circles/dots */
+body,body.registry-open:not(.show-signup):not(.show-signin):not(.show-find):not(.show-how){background:#FFF6E9!important}
+body:before,body:after{content:"";position:fixed;left:0;right:0;height:14px;z-index:9998;pointer-events:none;background:repeating-linear-gradient(90deg,#F7A8C4 0 90px,#8EC9E8 90px 180px,#F9E08A 180px 270px,#A8DFC5 270px 360px)}
+body:before{top:0}body:after{bottom:0}
+.hero:before,body.registry-open .hero:before{height:14px!important;background:repeating-linear-gradient(90deg,#F7A8C4 0 56px,#8EC9E8 56px 112px,#F9E08A 112px 168px,#A8DFC5 168px 224px)!important}
+body.registry-open #registryCard .reg-head:before{width:auto!important;height:14px!important;inset:0 0 auto 0!important;border-radius:0!important;box-shadow:none!important;background:repeating-linear-gradient(90deg,#F7A8C4 0 56px,#8EC9E8 56px 112px,#F9E08A 112px 168px,#A8DFC5 168px 224px)!important}
+body.registry-open #registryCard .reg-head:after{display:none!important}
+</style>
+</head>
 <body><div class="site-copy" style="font-family:Arial;background:#fff">
 <style>.sc-allcat{position:relative}.sc-allcat .sc-menu{display:none;position:absolute;left:0;top:100%;background:#fff;border:1px solid #eee;box-shadow:0 12px 30px rgba(0,0,0,.14);min-width:300px;z-index:999;padding:8px 0}.sc-allcat:hover .sc-menu,.sc-allcat:focus-within .sc-menu{display:block}.sc-menu a:hover{background:#f5f5f5}@media(max-width:900px){.sc-hide-m{display:none!important}.sc-nav{gap:18px!important;overflow-x:auto;white-space:nowrap}}</style>
 <div style="max-width:1300px;margin:auto;display:flex;align-items:center;gap:28px;padding:14px 18px">
