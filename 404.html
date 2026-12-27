@@ -1562,17 +1562,36 @@ function rowToRegistry(row){
 var backendSyncTimer = null;
 function queueBackendSync(){
   if(!backendOn() || !state.registry || !state.registry.backendId || state.fromSharedLink) return;
+  // Snapshot now: state.registry may be replaced (backend load) before
+  // the timer fires, and syncing that newer object would lose this change.
+  var snap = { id: state.registry.backendId, parents: state.registry.parents,
+    due: state.registry.due || null, baby: state.registry.baby || "",
+    items: JSON.parse(JSON.stringify(state.registry.items || [])) };
   clearTimeout(backendSyncTimer);
   backendSyncTimer = setTimeout(async function(){
     try{
       var s = await sb.auth.getSession();
       if(!s.data.session) return;
       await sb.from("registries").update({
-        parents: state.registry.parents, due_date: state.registry.due || null,
-        baby: state.registry.baby || "", items: state.registry.items
-      }).eq("id", state.registry.backendId);
+        parents: snap.parents, due_date: snap.due,
+        baby: snap.baby, items: snap.items
+      }).eq("id", snap.id);
     }catch(e){ /* local copy still saved; next change retries */ }
   }, 700);
+}
+/* Push to backend right away (one-tap add): a reload inside the 700ms
+   queue window would reload the old backend list over the local copy. */
+function flushBackendSyncNow(){
+  if(!backendOn() || !state.registry || !state.registry.backendId || state.fromSharedLink) return;
+  var snap = { id: state.registry.backendId, parents: state.registry.parents,
+    due: state.registry.due || null, baby: state.registry.baby || "",
+    items: JSON.parse(JSON.stringify(state.registry.items || [])) };
+  sb.auth.getSession().then(function(sess){
+    if(!sess.data.session) return; // queued sync stays as fallback
+    clearTimeout(backendSyncTimer);
+    return sb.from("registries").update({ parents: snap.parents, due_date: snap.due,
+      baby: snap.baby, items: snap.items }).eq("id", snap.id);
+  }).catch(function(){});
 }
 async function loadShortCode(code){
   if(!backendOn()) return false;
@@ -2125,6 +2144,7 @@ function addPendingProduct(){
     state.mode = "parent";
   }
   var item = addItem({name:p.name, link:p.link, price:p.price, image:p.image});
+  flushBackendSyncNow();
   state.incomingStatus = "added";
   state.lastAddedId = item.id;
   cleanIncomingFromUrl();
@@ -2261,7 +2281,14 @@ async function openOrCreateBackendRegistry(user){
   try{localStorage.removeItem(LS_PENDING_SIGNUP);}catch(e){}
   document.body.classList.remove("show-reset","show-signin","show-signup","show-find","show-how");
   setRegistry(rowToRegistry(row),{mode:"parent"});
-  if(state.pendingProduct&&state.incomingAuto&&state.incomingStatus==="pending") addPendingProduct();
+  // Boot may have auto-added to the saved local copy before this backend
+  // row loaded; that load overwrites local state, so if the item is not
+  // in the backend list, add it again here (status was already "added").
+  if(state.pendingProduct&&state.incomingAuto&&
+     (state.incomingStatus==="pending"||state.incomingStatus==="added"||state.incomingStatus==="already")&&
+     !findDuplicate(state.pendingProduct)){
+    state.incomingStatus="pending"; addPendingProduct();
+  }
   $("registryCard").scrollIntoView({behavior:"smooth"});
   return row;
 }
