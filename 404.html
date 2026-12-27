@@ -1162,6 +1162,13 @@ body.registry-open #registryCard .reg-head:after{display:none!important}
         </div>
 
         <section id="topChecklist" style="display:none" aria-label="Your Registry Checklist"><h3>Your Registry Checklist</h3><div class="tc-progress" id="tcProgress">0 of 10 done</div><div class="tc-bar"><div class="tc-fill" id="tcFill" style="width:0%"></div></div><div class="tc-items" id="tcItems"></div></section>
+<section class="card" id="sampleCard" style="display:none">
+        <h3>⭐ Sample registry — copy items</h3>
+        <p class="sub">This is a clearly labeled <b>sample</b>, not a real customer. Check what you like, then add the checked items to your registry. You can remove or change anything after.</p>
+        <div id="sampleItems"></div>
+        <button class="btn btn-orange" id="sampleAddBtn" type="button" style="width:100%">Add checked items to my registry</button>
+        <div class="success" id="sampleMsg"></div>
+      </section>
 <div class="registry-tools-row">
           <div class="reg-actions">
             <a class="btn btn-small" id="regShareBtn" href="#shareCard">Share Registry</a>
@@ -1327,13 +1334,6 @@ body.registry-open #registryCard .reg-head:after{display:none!important}
 
 
 
-      <section class="card" id="sampleCard" style="display:none">
-        <h3>⭐ Sample registry — copy items</h3>
-        <p class="sub">This is a clearly labeled <b>sample</b>, not a real customer. Check what you like, then add the checked items to your registry. You can remove or change anything after.</p>
-        <div id="sampleItems"></div>
-        <button class="btn btn-orange" id="sampleAddBtn" type="button" style="width:100%">Add checked items to my registry</button>
-        <div class="success" id="sampleMsg"></div>
-      </section>
 
       <!-- CHECKLIST (collapsible, closed by default, parent view) -->
       <section class="card" id="checklistCard" style="display:none">
