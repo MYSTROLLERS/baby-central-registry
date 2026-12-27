@@ -919,7 +919,17 @@ body.parent-view .guest-footer{display:none!important}
 body.guest-view #registryCard .item-photo-link{width:100%}
 body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
 .item-photo-link:focus-visible{outline:3px solid var(--pink-dark,#C65D86);outline-offset:3px;border-radius:18px}
-.wrap{max-width:1300px!important;margin:0 auto!important;padding-left:18px!important;padding-right:18px!important;box-sizing:border-box}header.topbar{flex-direction:column!important;align-items:center!important}.registry-nav{justify-content:center!important;width:100%}[class*="ss360"]{--ss360-voice-right:8px}.ss360-voice,.ss360-speech,[class*="voice-search"]{right:8px!important;left:auto!important}.site-copy :not(#ss360-custom-search)>button[aria-label="Search by speech"].ss360-voice-search.ss360-flex.ss360-flex--align-center.ss360-flex--justify-center.ss360-n-button{right:58px!important;left:auto!important}.site-copy form{position:relative!important}</style>
+.wrap{max-width:1300px!important;margin:0 auto!important;padding-left:18px!important;padding-right:18px!important;box-sizing:border-box}header.topbar{flex-direction:column!important;align-items:center!important}.registry-nav{justify-content:center!important;width:100%}[class*="ss360"]{--ss360-voice-right:8px}.ss360-voice,.ss360-speech,[class*="voice-search"]{right:8px!important;left:auto!important}.site-copy :not(#ss360-custom-search)>button[aria-label="Search by speech"].ss360-voice-search.ss360-flex.ss360-flex--align-center.ss360-flex--justify-center.ss360-n-button{right:58px!important;left:auto!important}.site-copy form{position:relative!important}
+/* Registry checklist top v1 Dec 27 2026 */
+#topChecklist{margin:18px 0;padding:18px;border:3px solid #E58FB2;border-radius:20px;background:#fff}
+#topChecklist h3{margin:0;font-size:24px}
+#topChecklist .tc-progress{color:#777;font-weight:800;margin:6px 0 10px}
+#topChecklist .tc-bar{height:14px;background:#eee;border-radius:99px;overflow:hidden;margin-bottom:14px}
+#topChecklist .tc-fill{height:100%;background:#e91e63;border-radius:99px;transition:width .3s}
+#topChecklist .tc-items{display:grid;gap:8px}
+@media(min-width:760px){#topChecklist .tc-items{grid-template-columns:1fr 1fr}}
+#topChecklist .check-item{border-style:solid}
+</style>
 <style>body.embedded .site-copy{display:none!important}</style><script>if(window.self!==window.top)document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("embedded"))</script><link href="https://fonts.googleapis.com/css?family=Nunito%20Sans:400,300,700%7CArimo:300,400,700&display=fallback" rel="stylesheet"><style>.site-copy,.site-copy *{font-family:"Nunito Sans",Arial,sans-serif!important}</style><style>@font-face{font-family:'proxima-icons';src:url(https://cdn.shoplightspeed.com/shops/608968/themes/19313/assets/proxima-icons.woff) format('woff')}
 .bc-ico{font-family:'proxima-icons'!important;font-style:normal}
 .bc-footer .bc-social a{font-family:'proxima-icons'!important;font-size:20px!important;color:#333!important;letter-spacing:0;margin:0 14px}
@@ -1151,7 +1161,8 @@ body.registry-open #registryCard .reg-head:after{display:none!important}
           <button class="btn btn-small" id="parentSignOutBtn" type="button">Sign out</button>
         </div>
 
-        <div class="registry-tools-row">
+        <section id="topChecklist" style="display:none" aria-label="Your Registry Checklist"><h3>Your Registry Checklist</h3><div class="tc-progress" id="tcProgress">0 of 10 done</div><div class="tc-bar"><div class="tc-fill" id="tcFill" style="width:0%"></div></div><div class="tc-items" id="tcItems"></div></section>
+<div class="registry-tools-row">
           <div class="reg-actions">
             <a class="btn btn-small" id="regShareBtn" href="#shareCard">Share Registry</a>
             <a class="btn btn-small" id="regAddBtn" href="#addCard">+ Add a Gift</a>
@@ -1341,47 +1352,16 @@ var LS_ACTIVE = "babyCentralActiveRegistry.v1";
 var LS_PROFILE = "babyCentralRegistryProfile.v1";
 var LS_REMEMBER = "babyCentralRegistryRemember.v1";
 var STARTER_CHECKLIST = [
-  {group:"🚼 Gear", items:[
-    {label:"Stroller",search:"stroller",match:["stroller"]},
-    {label:"Infant car seat",search:"infant car seat",match:["infant car seat","car seat"]},
-    {label:"Car seat base",search:"car seat base",match:["car seat base","base"]},
-    {label:"Baby carrier / wrap",search:"baby carrier",match:["carrier","wrap"]},
-    {label:"Diaper bag",search:"diaper bag",match:["diaper bag"]},
-    {label:"Stroller organizer",search:"stroller organizer",match:["organizer","console"]}
-  ]},
-  {group:"🛏️ Nursery", items:[
-    {label:"Crib",search:"crib",match:["crib"]},
-    {label:"Crib mattress",search:"crib mattress",match:["mattress"]},
-    {label:"Dresser / changer",search:"dresser",match:["dresser","changer"]},
-    {label:"Glider chair",search:"glider",match:["glider"]},
-    {label:"Bassinet",search:"bassinet",match:["bassinet"]},
-    {label:"Crib sheets",search:"crib sheet",match:["crib sheet","sheet"]},
-    {label:"Swaddles",search:"swaddle",match:["swaddle"]}
-  ]},
-  {group:"🍼 Feeding", items:[
-    {label:"Bottles set",search:"bottle",match:["bottle"]},
-    {label:"Breast pump",search:"breast pump",match:["pump"]},
-    {label:"Nursing pillow",search:"nursing pillow",match:["nursing pillow"]},
-    {label:"High chair",search:"high chair",match:["high chair"]},
-    {label:"Bibs",search:"bib",match:["bib"]},
-    {label:"Burp cloths",search:"burp cloth",match:["burp"]}
-  ]},
-  {group:"🛁 Bath & care", items:[
-    {label:"Baby bathtub",search:"bathtub",match:["bathtub","bath tub"]},
-    {label:"Hooded towels",search:"hooded towel",match:["hooded towel","towel"]},
-    {label:"Diapers (newborn)",search:"diaper",match:["diaper"]},
-    {label:"Wipes",search:"wipes",match:["wipe"]},
-    {label:"Diaper pail",search:"diaper pail",match:["diaper pail","pail"]},
-    {label:"Thermometer & care kit",search:"thermometer",match:["thermometer","care kit"]}
-  ]},
-  {group:"👶 Clothing & play", items:[
-    {label:"Onesies (0–3 mo)",search:"onesie",match:["onesie","bodysuit"]},
-    {label:"Sleepers / footies",search:"footie",match:["sleeper","footie"]},
-    {label:"Hats & socks",search:"baby hat",match:["hat","sock"]},
-    {label:"Play mat / activity gym",search:"activity gym",match:["play mat","activity gym","gym"]},
-    {label:"Bouncer or swing",search:"bouncer",match:["bouncer","swing"]},
-    {label:"Board books",search:"board book",match:["book"]}
-  ]}
+ {label:"Stroller",href:"https://www.mystrollers.com/strollers/",match:["stroller"]},
+ {label:"Car seat",href:"https://www.mystrollers.com/car-seats/",match:["car seat","booster"]},
+ {label:"Crib",href:"https://www.mystrollers.com/cribs-furniture/",match:["crib"]},
+ {label:"Dresser",href:"https://www.mystrollers.com/search/dresser/",match:["dresser","changer"]},
+ {label:"Glider",href:"https://www.mystrollers.com/search/glider/",match:["glider"]},
+ {label:"Bottles",href:"https://www.mystrollers.com/feeding/",match:["bottle"]},
+ {label:"Diaper bag",href:"https://www.mystrollers.com/search/diaper+bag/",match:["diaper bag"]},
+ {label:"Baby monitor",href:"https://www.mystrollers.com/search/baby+monitor/",match:["monitor"]},
+ {label:"Swing / bouncer",href:"https://www.mystrollers.com/search/bouncer/",match:["swing","bouncer"]},
+ {label:"Gift certificates",href:"https://gift.mystrollers.com/",match:["gift card","gift certificate"]}
 ];
 
 
@@ -1696,7 +1676,8 @@ function render(){
   var parentMode = state.mode==="parent";
   $("regEyebrow").textContent = parentMode ? "Parent view" : "My Registry";
   $("addCard").style.display = (has && parentMode)?"block":"none";
-  $("checklistCard").style.display = (has && parentMode)?"block":"none";
+  $("checklistCard").style.display = "none";
+  $("topChecklist").style.display = (has && parentMode)?"block":"none";
   if(state.checklistRegistryId !== (has ? r.id : null)){
     state.checklistRegistryId = has ? r.id : null;
     $("checklistDetails").open = false;
@@ -1834,22 +1815,19 @@ function renderItems(){
 function renderChecklist(){
   if(!state.registry) return;
   var names = state.registry.items.map(function(it){ return String(it.name||"").toLowerCase(); });
-  $("checklistItems").innerHTML = STARTER_CHECKLIST.map(function(g){
-    var rows = g.items.map(function(item){
-      var added = item.match.some(function(term){
-        return names.some(function(name){ return name.indexOf(term)>=0; });
-      });
-      var href = "https://www.mystrollers.com/search/" + encodeURIComponent(item.search).replace(/%20/g,"+") + "/";
-      return '<a class="check-item'+(added?' added':'')+'" href="'+esc(href)+'" target="_blank" rel="noopener">' +
-        '<span class="check-state" aria-hidden="true">'+(added?'✓':'')+'</span>' +
-        '<span class="check-label">'+esc(item.label)+'</span>' +
-        '<span class="check-shop">'+(added?'On list · Shop ›':'Shop ›')+'</span></a>';
-    });
-    var addedCount = rows.filter(function(row){ return row.indexOf('check-item added')>=0; }).length;
-    return '<div class="check-group"><h3>'+esc(g.group)+
-      '<span class="check-count">'+addedCount+' of '+g.items.length+' on list</span></h3>' +
-      '<div class="check-items">'+rows.join("")+'</div></div>';
-  }).join("");
+  var done=0;
+  var rows = STARTER_CHECKLIST.map(function(item){
+    var added = item.match.some(function(term){ return names.some(function(name){ return name.indexOf(term)>=0; }); });
+    if(added) done++;
+    return '<a class="check-item'+(added?' added':'')+'" href="'+esc(item.href)+'" target="_blank" rel="noopener">' +
+      '<span class="check-state" aria-hidden="true">'+(added?'✓':'')+'</span>' +
+      '<span class="check-label">'+esc(item.label)+'</span>' +
+      '<span class="check-shop">'+(added?'On list':'Shop ›')+'</span></a>';
+  });
+  $("tcItems").innerHTML = rows.join("");
+  $("tcProgress").textContent = done + " of 10 done";
+  $("tcFill").style.width = (done*10) + "%";
+  $("checklistItems").innerHTML = rows.join("");
 }
 
 function renderThanks(){
@@ -2689,8 +2667,7 @@ $("guestGridBtn").addEventListener("click", function(){ state.guestLayout="grid"
 $("guestListBtn").addEventListener("click", function(){ state.guestLayout="list"; render(); });
 $("search").addEventListener("input", function(){ state.search = this.value; renderItems(); });
 $("parentChecklistBtn").addEventListener("click", function(){
-  $("checklistDetails").open = true;
-  $("checklistCard").scrollIntoView({behavior:"smooth", block:"start"});
+  $("topChecklist").scrollIntoView({behavior:"smooth", block:"start"});
 });
 
 /* ---------- Item actions ---------- */
