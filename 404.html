@@ -919,7 +919,7 @@ body.parent-view .guest-footer{display:none!important}
 body.guest-view #registryCard .item-photo-link{width:100%}
 body.guest-view.guest-list #registryCard .item-photo-link{width:auto}
 .item-photo-link:focus-visible{outline:3px solid var(--pink-dark,#C65D86);outline-offset:3px;border-radius:18px}
-.wrap{max-width:1300px!important;margin:0 auto!important;padding-left:18px!important;padding-right:18px!important;box-sizing:border-box}header.topbar{flex-direction:column!important;align-items:center!important}.registry-nav{justify-content:center!important;width:100%}[class*="ss360"]{--ss360-voice-right:8px}.ss360-voice,.ss360-speech,[class*="voice-search"]{right:8px!important;left:auto!important}.site-copy :not(#ss360-custom-search)>button[aria-label="Search by speech"].ss360-voice-search.ss360-flex.ss360-flex--align-center.ss360-flex--justify-center.ss360-n-button{right:58px!important;left:auto!important}.site-copy form{position:relative!important}
+.wrap{max-width:1300px!important;margin:0 auto!important;padding-left:18px!important;padding-right:18px!important;box-sizing:border-box}header.topbar{flex-direction:column!important;align-items:center!important}.registry-nav{justify-content:center!important;width:100%}.site-copy form{position:relative!important}
 /* Registry checklist top v1 Dec 27 2026 */
 #topChecklist{margin:18px 0;padding:18px;border:3px solid #E58FB2;border-radius:20px;background:#fff}
 #topChecklist h3{margin:0;font-size:24px}
@@ -988,7 +988,7 @@ body.registry-open #registryCard .reg-head:after{display:none!important}
       <button type="button" id="navCreate">Create Registry</button>
       <button type="button" id="navFind">Find a Registry</button>
       <button type="button" id="navHow">How It Works</button>
-      <a href="https://gift.mystrollers.com/appointments.html" target="_blank" rel="noopener">Book a Consult</a>
+      <a href="https://calendly.com/babycentral" target="_blank" rel="noopener">Book a Consult</a>
       <button type="button" id="navSignIn">Sign In</button>
     </nav>
   </header>
@@ -1132,7 +1132,7 @@ body.registry-open #registryCard .reg-head:after{display:none!important}
     </div>
     <div class="how-ctas">
       <button class="btn how-create" type="button" id="howCreate">Create My Registry</button>
-      <a class="btn how-book" href="https://gift.mystrollers.com/appointments.html" target="_blank" rel="noopener">Book Free Consult</a>
+      <a class="btn how-book" href="https://calendly.com/babycentral" target="_blank" rel="noopener">Book Free Consult</a>
     </div>
     <p class="how-fine">*One completion order, 30 days before to 90 days after your due date. Excludes sale/floor samples, gift cards, and local delivery and assembly.</p>
     <p class="how-address">Baby Central &nbsp;•&nbsp; 2436 McDonald Ave, Brooklyn &nbsp;•&nbsp; 718-372-2229</p>
@@ -1709,8 +1709,12 @@ function render(){
   document.body.classList.toggle("registry-list", has && state.guestLayout==="list");
   $("registryCard").style.display = has?"block":"none";
   $("shareCard").style.display = (has && state.mode==="parent")?"block":"none";
+  if($("sampleCard"))$("sampleCard").style.display = (has && state.mode==="parent" && !r.demo)?"block":"none";
+  if(has && state.mode==="parent") renderSample();
   $("bottombar").style.display = (has && state.mode==="parent")?"block":"none";
   $("guestFilter").value = state.filter;
+  $("guestSort").value = state.sort;
+  $("guestGridBtn").classList.toggle("active", state.guestLayout!=="list");
   $("guestListBtn").classList.toggle("active", state.guestLayout==="list");
   $("guestGridBtn").setAttribute("aria-pressed", state.guestLayout!=="list" ? "true" : "false");
   $("guestListBtn").setAttribute("aria-pressed", state.guestLayout==="list" ? "true" : "false");
@@ -1725,6 +1729,8 @@ function render(){
     $("checklistDetails").open = false;
   }
   $("regAddBtn").style.display = parentMode?"inline-flex":"none";
+  $("parentSignOutBtn").style.display = (has && parentMode && !state.fromSharedLink)?"inline-flex":"none";
+  $("thanksCard").style.display = (has && parentMode)?"block":"none";
   $("guestNameBlock").style.display = (has && !parentMode)?"block":"none";
   $("modeParent").classList.toggle("active", parentMode);
   $("modeGuest").classList.toggle("active", !parentMode);
@@ -3074,7 +3080,7 @@ $("printBtn").addEventListener("click", function(){
     (rows||'<tr><td colspan="5">No items yet.</td></tr>')+"</tbody></table>"+
     "<p style='margin-top:16px'>10% completion discount: one order, 30 days before to 90 days after the due date. "+
     "Excludes sale/floor-sample items, gift cards, and local delivery and assembly ($149; baby gear delivery &amp; assembly is free). "+
-    "Free registry consults Sun–Thu — book at gift.mystrollers.com/appointments.html</p>"+
+    "Free registry consults Sun–Thu — book at calendly.com/babycentral</p>"+
     "<p>To print: use your browser's Print command (this page is print-ready).</p>";
   document.body.classList.add("printing");
   window.scrollTo(0,0);
@@ -3426,13 +3432,21 @@ boot();
 <div><h3>My account</h3><p><a href="https://www.mystrollers.com/account/information/" style="color:#333;text-decoration:none">Account information</a><br><a href="https://www.mystrollers.com/account/orders/" style="color:#333;text-decoration:none">My orders</a><br><a href="https://www.mystrollers.com/account/tickets/" style="color:#333;text-decoration:none">My tickets</a><br><a href="https://www.mystrollers.com/account/wishlist/" style="color:#333;text-decoration:none">My wishlist</a><br><a href="https://www.mystrollers.com/compare/" style="color:#333;text-decoration:none">Compare</a><br><a href="https://www.mystrollers.com/collection/" style="color:#333;text-decoration:none">All products</a></p></div></div>
 <div class="bc-social"><a href="https://www.facebook.com/BabyCentralNY" aria-label="Facebook">&#xe91e;</a><a href="https://twitter.com/mystrollers?lang=en" aria-label="Twitter">&#xe91d;</a><a href="https://www.instagram.com/babycentral/?hl=en" aria-label="Instagram">&#xe90b;</a><a href="https://www.mystrollers.com/index.rss" aria-label="RSS">&#xe92e;</a></div>
 <div class="bc-pay"><img alt="Visa" src="https://cdn.jsdelivr.net/gh/aaronfagan/svg-credit-card-payment-icons/flat-rounded/visa.svg"><img alt="Mastercard" src="https://cdn.jsdelivr.net/gh/aaronfagan/svg-credit-card-payment-icons/flat-rounded/mastercard.svg"><img alt="Amex" src="https://cdn.jsdelivr.net/gh/aaronfagan/svg-credit-card-payment-icons/flat-rounded/amex.svg"><img alt="Discover" src="https://cdn.jsdelivr.net/gh/aaronfagan/svg-credit-card-payment-icons/flat-rounded/discover.svg"><img alt="PayPal" src="https://cdn.jsdelivr.net/gh/aaronfagan/svg-credit-card-payment-icons/flat-rounded/paypal.svg"><img alt="Apple Pay" src="https://cdn.jsdelivr.net/gh/activemerchant/payment_icons/app/assets/images/payment_icons/apple_pay.svg"><img alt="Google Pay" src="https://cdn.jsdelivr.net/gh/activemerchant/payment_icons/app/assets/images/payment_icons/google_pay.svg"></div>
-<p class="bc-copy">© Copyright 2026 MyStrollers.com</p></div></footer><script src="https://js.sitesearch360.com/plugin/bundle/2167.js?integration=lightspeed"></script></body>
+<p class="bc-copy">© Copyright 2026 MyStrollers.com</p></div></footer><script>/* BC own search on registry 2026-12-29: old search plugin removed (cancelled).
+   Header search only (#header-search-input) lazy-loads own widget from
+   gift.mystrollers.com, same as mystrollers.com; Enter -> search.mystrollers.com.
+   Internal registry search (#search, add-item/link inputs) untouched:
+   #search is pre-marked so the widget's broad selector skips it. */
+(function(){if(window.__bcSearchLoader)return;window.__bcSearchLoader=true;
+function protect(){var s=document.getElementById('search');if(s&&!s.dataset.bcSearch)s.dataset.bcSearch='skip';}
+protect();
+function load(){protect();if(window.__bcSearchWidget||document.getElementById('bc-search-widget-js'))return;
+var s=document.createElement('script');s.id='bc-search-widget-js';s.async=true;
+s.src='https://gift.mystrollers.com/search-widget.js?v='+Math.floor(Date.now()/3600000);
+(document.head||document.documentElement).appendChild(s);}
+function isHeader(e){return e.target&&e.target.id==='header-search-input';}
+document.addEventListener('focusin',function(e){if(isHeader(e))load();},true);
+document.addEventListener('pointerdown',function(e){if(isHeader(e))load();},true);
+document.addEventListener('mouseover',function(e){if(isHeader(e))load();},true);
+})();</script></body>
 </html>
-
-<style>/* BC card grid width fix 2026-12-27 */#items{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))!important}.item{min-width:0!important}.item-main{min-width:0!important;padding-right:2px!important}.item-name,.item-desc,.item-meta{word-break:normal!important;overflow-wrap:break-word!important;white-space:normal!important}.card{min-width:0!important}.card h2,.card p{word-break:normal!important;overflow-wrap:break-word!important}@media(max-width:900px){#items{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))!important}}</style>
-
-<script>/* BC search images normal + Minu registry image 2026-12-27 */(function(){function up(u){return u.replace(/\/\d+x\d+x?\d*\//,'/650x650x2/')}function roots(r,a){a.push(r);try{r.querySelectorAll('*').forEach(function(e){if(e.shadowRoot)roots(e.shadowRoot,a)})}catch(e){}return a}function fix(){roots(document,[]).forEach(function(r){try{r.querySelectorAll('dialog article img,[role=dialog] article img').forEach(function(im){var s=im.currentSrc||im.src||'';if(s&&up(s)!==s)im.src=up(s);im.removeAttribute('srcset');im.style.setProperty('width','100%','important');im.style.setProperty('height','260px','important');im.style.setProperty('object-fit','contain','important')});r.querySelectorAll('dialog article *,[role=dialog] article *').forEach(function(el){var b=el.style&&el.style.backgroundImage;if(b&&b.indexOf('url(')>-1){var nb=b.replace(/\/\d+x\d+x?\d*\//g,'/650x650x2/');if(nb!==b)el.style.backgroundImage=nb;el.style.setProperty('background-size','contain','important');el.style.setProperty('background-repeat','no-repeat','important');el.style.setProperty('background-position','center','important');if(el.getBoundingClientRect().height<200)el.style.setProperty('min-height','260px','important')}});r.querySelectorAll('[role=listbox] img').forEach(function(im){var s=im.currentSrc||im.src||'';if(s&&up(s)!==s)im.src=up(s);im.removeAttribute('srcset');im.style.setProperty('width','88px','important');im.style.setProperty('height','88px','important');im.style.setProperty('object-fit','contain','important')})}catch(e){}});document.querySelectorAll('.item').forEach(function(c){if(!c.querySelector('img')&&/Minu V3/i.test(c.textContent||'')){var im=document.createElement('img');im.src='https://cdn.shoplightspeed.com/shops/608968/files/67971674/650x650x2/uppababy-minu-v3-lightweight-single-stroller.jpg';im.alt='UPPAbaby Minu V3 Stroller';im.style.cssText='width:100%;height:220px;object-fit:contain;display:block';c.insertBefore(im,c.firstChild)}})}fix();setInterval(fix,800)})();</script>
-
-<script>/* BC registry item image fallback general v3 2026-12-27 products unwrap */(function(){var MAP=null;function norm(s){return (s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}function imgFor(c){var name=(c.querySelector('.item-name')||{}).textContent||'';if(/minu v3/i.test(name))return 'https://cdn.shoplightspeed.com/shops/608968/files/67971674/650x650x2/uppababy-minu-v3-lightweight-single-stroller.jpg';if(!MAP)return '';var a=c.querySelector('.item-name a,a[href*=".html"]');if(a){try{var p=new URL(a.href).pathname;if(MAP[p]&&MAP[p][2])return MAP[p][2]}catch(e){}}var n=norm(name);for(var k in MAP){if(MAP[k]&&norm(MAP[k][0])===n&&MAP[k][2])return MAP[k][2]}for(var k2 in MAP){var mn=MAP[k2]?norm(MAP[k2][0]):'';if(mn&&n&&mn.indexOf(n)>-1&&MAP[k2][2])return MAP[k2][2]}return ''}function fix(){document.querySelectorAll('li.item').forEach(function(c){if(c.querySelector('img.item-photo'))return;var src=imgFor(c);if(!src)return;var em=c.querySelector('.item-emoji');var im=document.createElement('img');im.className='item-photo';im.src=src;im.alt=((c.querySelector('.item-name')||{}).textContent||'Registry item').trim();im.loading='lazy';if(em)em.replaceWith(im);else{var top=c.querySelector('.item-top')||c;top.insertBefore(im,top.firstChild)}})}fetch('/products.json').then(function(r){return r.json()}).then(function(j){MAP=(j&&j.products)||j;fix()}).catch(function(){});fix();setInterval(fix,800)})();</script>
-
-<script>/* BC registry item image dedupe v4 2026-12-27 */(function(){function fix(){document.querySelectorAll('li.item').forEach(function(c){var p=c.querySelector('img.item-photo');if(!p)return;c.querySelectorAll('img').forEach(function(im){if(im!==p&&!im.closest('.item-store'))im.remove()});var em=c.querySelector('.item-emoji');if(em)em.remove()})}fix();setInterval(fix,800)})();</script>
