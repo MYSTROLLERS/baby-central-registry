@@ -3296,7 +3296,7 @@ var pollTimer = setInterval(function(){
    v22 stay-on-store bridge. Loaded inside registry.mystrollers.com.
    Store page sends bc-registry-add; this page uses its own signed-in
    Supabase session / saved registry, adds, and replies. No navigation. */
-var BC_STORE_ORIGINS = ["https://www.mystrollers.com", "https://mystrollers.com"];
+var BC_STORE_ORIGINS = ["https://www.mystrollers.com", "https://mystrollers.com", "https://search.mystrollers.com", "https://product.mystrollers.com", "https://gift.mystrollers.com"];
 var bcEmbedAdd = /(?:^|[?#&])embed=add(?:&|$)/.test(location.search + location.hash);
 if (bcEmbedAdd) document.documentElement.classList.add("bc-embed-add");
 
