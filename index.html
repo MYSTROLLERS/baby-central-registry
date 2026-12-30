@@ -1480,10 +1480,70 @@ function decodeRegistry(code){
    Until filled, site keeps working local-only exactly like v14. ===== */
 var SUPABASE_URL = "https://sywoefzcfpeazlfdgltk.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable__eUj9Uep9wGV44cD4-nKsw_tLr5VZrB";
+/* Session bridge fix (Mike Dec 29 8:05 PM video: signed in on
+   registry, product/search Add to Registry said "Sign in to add",
+   then Open Registry showed signed in + already on registry).
+   Root cause: the Supabase session lived only in localStorage on
+   registry.mystrollers.com. Inside the hidden ?embed=add iframe on
+   product/search.mystrollers.com, Safari partitions cross-origin
+   iframe localStorage, so the bridge saw no session and no saved
+   registry even though the top-level registry page was signed in.
+   Fix: cookie-backed auth storage (host-only cookie on
+   registry.mystrollers.com, chunked) — cookies for the registry
+   host are sent/readable in the same-site bridge iframe, and the
+   token is NOT shared with www/search/product origins. Existing
+   localStorage sessions migrate to the cookie on first read. */
+function bcAuthCookieGet(name){
+  var m = document.cookie.match(new RegExp("(?:^|; )" +
+    name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "=([^;]*)"));
+  return m ? decodeURIComponent(m[1]) : null;
+}
+function bcAuthCookieSet(name, value, maxAge){
+  var secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = name + "=" + encodeURIComponent(value) +
+    "; Path=/; Max-Age=" + maxAge + "; SameSite=Lax" + secure;
+}
+var bcAuthStorage = {
+  getItem: function(key){
+    var plain = null;
+    try { plain = bcAuthCookieGet(key); } catch(e) {}
+    if (plain != null) return plain;
+    var parts = [], part;
+    for (var i = 0; i < 10; i++) {
+      try { part = bcAuthCookieGet(key + "." + i); } catch(e) { part = null; }
+      if (part == null) break;
+      parts.push(part);
+    }
+    if (parts.length) return parts.join("");
+    var local = null;
+    try { local = localStorage.getItem(key); } catch(e) {}
+    if (local != null) { try { bcAuthStorage.setItem(key, local); } catch(e) {} }
+    return local;
+  },
+  setItem: function(key, value){
+    try { localStorage.setItem(key, value); } catch(e) {}
+    var maxAge = 60 * 60 * 24 * 180, chunk = 1800, n = 0;
+    try {
+      bcAuthCookieSet(key, "", 0);
+      for (var i = 0; i < value.length; i += chunk, n++)
+        bcAuthCookieSet(key + "." + n, value.slice(i, i + chunk), maxAge);
+      for (var j = n; j < 10; j++) bcAuthCookieSet(key + "." + j, "", 0);
+    } catch(e) {}
+  },
+  removeItem: function(key){
+    try { localStorage.removeItem(key); } catch(e) {}
+    try {
+      bcAuthCookieSet(key, "", 0);
+      for (var i = 0; i < 10; i++) bcAuthCookieSet(key + "." + i, "", 0);
+    } catch(e) {}
+  }
+};
 var sb = null;
 try{
   if(/^https:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40 && window.supabase)
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY,
+      { auth: { storage: bcAuthStorage, persistSession: true,
+                autoRefreshToken: true, detectSessionInUrl: true } });
 }catch(e){ sb = null; }
 function backendOn(){ return !!sb; }
 /* View Registry header button on mystrollers.com: cookie is set only
@@ -3136,6 +3196,10 @@ document.addEventListener("click",function(e){
 });
 
 function boot(){
+  /* Bridge iframe (?embed=add): do not auto-open the registry here.
+     The bc-registry-add handler opens it on demand; boot doing it too
+     raced the handler (setRegistry overwriting the pending add). */
+  if (typeof bcEmbedAdd !== "undefined" && bcEmbedAdd) return;
   refreshBackendHints();
   var authType=authHashType();
   if(backendOn() && authType==="recovery"){ showReset(); return; }
@@ -3344,10 +3408,17 @@ window.addEventListener("message", async function(event) {
         if (feed.name && p.name === nameFromProductUrl(p.link)) p.name = feed.name;
       }
     }
-    var opened = false;
+    var opened = false, bcHadSession = false;
     if (backendOn()) {
       var session = await sb.auth.getSession();
-      if (session.data.session) {
+      if (!session.data.session) {
+        /* Auth may still be restoring (cookie session + refresh);
+           give it one short retry before declaring needs_auth. */
+        await new Promise(function(r){ setTimeout(r, 1200); });
+        session = await sb.auth.getSession();
+      }
+      bcHadSession = !!(session.data && session.data.session);
+      if (bcHadSession) {
         state.pendingProduct = p;
         state.incomingAuto = true;
         state.incomingStatus = "pending";
@@ -3355,12 +3426,16 @@ window.addEventListener("message", async function(event) {
       }
     }
     if (!opened) {
-      if(backendOn() && !state.pendingProduct){ sb.auth.getSession().then(async function(r){ if(r.data.session){ await openOrCreateBackendRegistry(r.data.session.user); } }).catch(function(){}); }
   var saved = loadSaved();
       var activeId = null;
       try { activeId = localStorage.getItem(LS_ACTIVE); } catch(e) {}
-      var active = saved.filter(function(r){ return r.id === activeId; })[0] || saved[saved.length - 1];
-      if (active && !active.demo) {
+      /* First REAL saved registry: active if real, else newest real.
+         (Was: active-or-last even if that was the demo/sample, which
+         then failed the !demo check and reported needs_auth.) */
+      var real = saved.filter(function(r){ return r && !r.demo; });
+      var active = real.filter(function(r){ return r.id === activeId; })[0] ||
+                   real[real.length - 1];
+      if (active) {
         state.pendingProduct = p;
         state.incomingAuto = true;
         state.incomingStatus = "pending";
@@ -3372,6 +3447,9 @@ window.addEventListener("message", async function(event) {
     if (!opened || !state.registry) {
       try { localStorage.setItem("bc-registry-pending-product", JSON.stringify(p)); } catch(e) {}
       bcReply(event, d.id, "needs_auth", p, "Sign in or create your registry to finish adding this gift.");
+      try { console.warn("[bc-registry bridge] needs_auth", {hadSession: bcHadSession,
+        savedCount: loadSaved().length,
+        startedCookie: document.cookie.indexOf("bc_registry_started=1") >= 0}); } catch(e) {}
       return;
     }
     if (state.incomingStatus === "pending") addPendingProduct();
