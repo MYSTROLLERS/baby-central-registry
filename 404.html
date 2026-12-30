@@ -1263,7 +1263,7 @@ body.registry-open #registryCard .reg-head:after{display:none!important}
         <p class="sub">Paste a <b>mystrollers.com</b> product link — the name, picture and price fill in automatically. Only mystrollers.com links can be added.</p>
         <form id="addForm" novalidate>
           <label for="itemLink">Mystrollers.com product link *</label>
-          <input type="url" id="itemLink" inputmode="url" autocomplete="off" placeholder="https://www.mystrollers.com/product-name.html" required>
+          <input type="url" id="itemLink" inputmode="url" autocomplete="off" placeholder="https://product.mystrollers.com/product-name.html" required>
           <div class="add-preview" id="addPreview" aria-live="polite"></div>
           <div class="error" id="addError"></div>
           <div class="success" id="addSuccess"></div>
@@ -1441,7 +1441,9 @@ function normalizeMystrollersLink(raw){
   if(!/\.html?$/i.test(u.pathname)){
     return {error:"That mystrollers.com link doesn't look like a product page. Open the item on mystrollers.com and paste its product link."};
   }
-  return {link:"https://www.mystrollers.com" + u.pathname + u.search};
+  /* Dec 30 2026: registry item links go to the NEW product page.
+     Stored old www links flip at render; no DB migration needed. */
+  return {link:"https://product.mystrollers.com" + u.pathname + u.search};
 }
 function isMystrollersLink(link){
   return !!normalizeMystrollersLink(link).link;
@@ -2048,7 +2050,7 @@ function addItem(data){
    unencoded spaces in the title and a bare product_url containing
    "://" — and a product URL may itself contain "&" — so we scan for
    known keys instead of blindly splitting on "&":
-     #product=Doona Canopy With Shoulder Pads ONLY&product_url=https://www.mystrollers.com/doona-canopy-with-shoulder-pads-only.html
+     #product=Doona Canopy With Shoulder Pads ONLY&product_url=https://product.mystrollers.com/doona-canopy-with-shoulder-pads-only.html
    product_url, when last, takes the whole rest of the string. */
 var INCOMING_KEYS = ["product_image","productImage","product_url","productUrl","product","price","image","photo","img","add","item","name","title","url","link"];
 function decodeLoose(v, plusAsSpace){
@@ -2088,7 +2090,8 @@ function productFromString(str){
   if(!name) return null;
   var price = parseFloat(paramFromString(str, ["price"])) || 0;
   var image = decodeLoose(paramFromString(str, ["product_image","productImage","image","photo","img"]), false);
-  return { name: name, link: safeLink(link), price: price, image: safeLink(image) };
+  var checkedLink = normalizeMystrollersLink(link);
+  return { name: name, link: checkedLink.link || safeLink(link), price: price, image: safeLink(image) };
 }
 
 /* "doona-canopy-with-shoulder-pads-only.html" -> "Doona Canopy With
@@ -2147,7 +2150,8 @@ function productFromReferrer(){
     if(/registry|cart|checkout|account|login|search|gift|contact|about|brand|category|sale/.test(slug)) return null;
     var name = nameFromProductUrl(ref);
     if(!name) return null;
-    return { name: name, link: safeLink(ref.split(/[?#]/)[0]), price: 0 };
+    var refLink = normalizeMystrollersLink(ref.split(/[?#]/)[0]);
+    return { name: name, link: refLink.link || safeLink(ref.split(/[?#]/)[0]), price: 0 };
   }catch(e){ return null; }
 }
 
@@ -2159,7 +2163,9 @@ function findDuplicate(p){
     if(found) return;
     if(it.name.trim().toLowerCase() !== name) return;
     // Same name but a different product link = a different variant, keep both.
-    if(p.link && it.link && safeLink(it.link) !== p.link) return;
+    var pNorm = p.link ? (normalizeMystrollersLink(p.link).link || safeLink(p.link)) : "";
+    var itNorm = it.link ? (normalizeMystrollersLink(it.link).link || safeLink(it.link)) : "";
+    if(pNorm && itNorm && itNorm !== pNorm) return;
     found = it;
   });
   return found;
@@ -2219,7 +2225,7 @@ function refreshIncoming(){
     incImg.onerror = function(){ incImg.style.display = "none"; }; }
   else { incImg.removeAttribute("src"); incImg.style.display = "none"; }
   $("incomingView").style.display = p.link ? "inline-flex" : "none";
-  if(p.link) $("incomingView").href = p.link;
+  if(p.link) $("incomingView").href = normalizeMystrollersLink(p.link).link || p.link;
   var status = state.incomingStatus || "pending";
   var parents = state.registry ? state.registry.parents : "";
   box.classList.toggle("added", status==="added" || status==="already");
@@ -2254,7 +2260,7 @@ function refreshIncoming(){
     $("incomingAdd").style.display = "inline-flex";
     $("incomingAdd").textContent = "➕ Add to " + parents + "'s registry";
     // Pre-fill the link-only add form too.
-    if(p.link) $("itemLink").value = p.link;
+    if(p.link) $("itemLink").value = normalizeMystrollersLink(p.link).link || p.link;
   } else {
     $("incomingTitle").textContent = "🎁 Almost done — one step left";
     $("incomingMsg").textContent = "You don't have a registry on this device yet. Add your name and we'll create your registry with “" + p.name + "” already on it.";
@@ -2820,7 +2826,7 @@ $("items").addEventListener("click", async function(e){
     if(amt>=5 && amt<=1000){ it.price = Math.round(amt); it.name = "Baby Central Gift Card — " + money(it.price); persist(); render(); }
   } else if(act==="edit"){
     state.editingId = it.id;
-    $("itemLink").value = it.link||"";
+    $("itemLink").value = normalizeMystrollersLink(it.link||"").link || it.link || "";
     showAddPreview({name:it.name, price:it.price, image:it.image});
     $("addBtn").textContent = "💾 Save changes";
     $("addTitle").textContent = "✏️ Edit item link";
@@ -2910,7 +2916,10 @@ async function fetchProductDetails(link){
   try{
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
-    var res = await fetch(link, {credentials:"omit", signal: ctrl ? ctrl.signal : undefined});
+    /* Metadata only: og/JSON-LD live on the old www page; the new
+       product page is an app shell. Returned/stored link stays new. */
+    var metaLink = link.replace(/^https:\/\/product\.mystrollers\.com/i, "https://www.mystrollers.com");
+    var res = await fetch(metaLink, {credentials:"omit", signal: ctrl ? ctrl.signal : undefined});
     if(timer) clearTimeout(timer);
     if(res && res.ok){
       var doc = new DOMParser().parseFromString(await res.text(), "text/html");
@@ -3005,7 +3014,7 @@ $("addForm").addEventListener("submit", async function(e){
     var added = addItem({name:d.name, link:d.link, price:d.price, image:d.image, qty:1});
     resetAddForm();
     flashAddSuccess("✅ Added “" + d.name + "” to your registry.");
-    if(state.pendingProduct && state.pendingProduct.link===d.link && state.incomingStatus==="pending"){
+    if(state.pendingProduct && (normalizeMystrollersLink(state.pendingProduct.link||"").link||state.pendingProduct.link)===d.link && state.incomingStatus==="pending"){
       state.incomingStatus = "added";
       state.lastAddedId = added.id;
       cleanIncomingFromUrl();
@@ -3168,12 +3177,12 @@ $("printBtn").addEventListener("click", function(){
    4 one-tap: signed-in session auto-adds, no extra login.
    6 share QR. 8 labeled sample registry copy. */
 var SAMPLE_ITEMS=[
- {name:"UPPAbaby Minu V3 Stroller",price:499.99,link:"https://www.mystrollers.com/search/minu+v3/",image:""},
- {name:"Clek Liing Infant Car Seat",price:599.99,link:"https://www.mystrollers.com/clek-liing-infant-car-seat.html",image:"https://cdn.shoplightspeed.com/shops/608968/files/73056634/image1.jpg"},
- {name:"UPPAbaby MamaRoo",price:349.99,link:"https://www.mystrollers.com/uppababy-mamaroo.html",image:"https://cdn.shoplightspeed.com/shops/608968/files/72273468/image1.jpg"},
- {name:"Motorola Baby Monitor PIP1510 Connect",price:169.99,link:"https://www.mystrollers.com/motorola-baby-monitor-pip1510-connect-wifi-video-b.html",image:"https://cdn.shoplightspeed.com/shops/608968/files/70747312/image1.jpg"},
- {name:"Peg Perego Borsa Diaper Bag",price:99.99,link:"https://www.mystrollers.com/peg-perego-borsa-diaper-bag.html",image:"https://cdn.shoplightspeed.com/shops/608968/files/47828973/image1.jpg"},
- {name:"DaVinci Gabby Pillowback Swivel Glider",price:299,link:"https://www.mystrollers.com/davinci-gabby-pillowback-swivel-glider.html",image:"https://cdn.shoplightspeed.com/shops/608968/files/64813842/image1.jpg"},
+ {name:"UPPAbaby Minu V3 Stroller",price:499.99,link:"https://search.mystrollers.com/?q=Minu+V3",image:""},
+ {name:"Clek Liing Infant Car Seat",price:599.99,link:"https://product.mystrollers.com/clek-liing-infant-car-seat.html",image:"https://cdn.shoplightspeed.com/shops/608968/files/73056634/image1.jpg"},
+ {name:"UPPAbaby MamaRoo",price:349.99,link:"https://product.mystrollers.com/uppababy-mamaroo.html",image:"https://cdn.shoplightspeed.com/shops/608968/files/72273468/image1.jpg"},
+ {name:"Motorola Baby Monitor PIP1510 Connect",price:169.99,link:"https://product.mystrollers.com/motorola-baby-monitor-pip1510-connect-wifi-video-b.html",image:"https://cdn.shoplightspeed.com/shops/608968/files/70747312/image1.jpg"},
+ {name:"Peg Perego Borsa Diaper Bag",price:99.99,link:"https://product.mystrollers.com/peg-perego-borsa-diaper-bag.html",image:"https://cdn.shoplightspeed.com/shops/608968/files/47828973/image1.jpg"},
+ {name:"DaVinci Gabby Pillowback Swivel Glider",price:299,link:"https://product.mystrollers.com/davinci-gabby-pillowback-swivel-glider.html",image:"https://cdn.shoplightspeed.com/shops/608968/files/64813842/image1.jpg"},
  {name:"Baby Central Gift Certificate",price:100,link:"https://gift.mystrollers.com/",image:""}
 ];
 function renderSample(){
@@ -3258,7 +3267,7 @@ function boot(){
       if(!r.data.session) return;
       if(!state.pendingProduct){
         try{ var stored=JSON.parse(localStorage.getItem("bc-registry-pending-product")||"null");
-          if(stored && stored.name){ state.pendingProduct=stored; state.incomingAuto=true; state.incomingStatus="pending"; }
+          if(stored && stored.name){ stored.link=normalizeMystrollersLink(stored.link||"").link||stored.link||""; state.pendingProduct=stored; state.incomingAuto=true; state.incomingStatus="pending"; }
         }catch(e){}
       }
       var opened=await openOrCreateBackendRegistry(r.data.session.user);
@@ -3366,7 +3375,7 @@ if (bcEmbedAdd) document.documentElement.classList.add("bc-embed-add");
 
 function bcProductUrl(p) {
   return "https://registry.mystrollers.com/#product=" + encodeURIComponent(p.name) +
-    "&product_url=" + encodeURIComponent(p.link) +
+    "&product_url=" + encodeURIComponent(normalizeMystrollersLink(p.link||"").link || p.link) +
     (p.price ? "&price=" + encodeURIComponent(p.price) : "") +
     (p.image ? "&image=" + encodeURIComponent(p.image) : "");
 }
